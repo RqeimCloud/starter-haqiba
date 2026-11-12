@@ -1,8 +1,8 @@
 {
   "label": { "ar": "AdonisJS مع PostgreSQL", "en": "AdonisJS with PostgreSQL" },
   "description": {
-    "ar": "تطبيق AdonisJS بقاعدة PostgreSQL، جاهز للتعديل والنشر.",
-    "en": "An AdonisJS app with a PostgreSQL database, ready to change and publish."
+    "ar": "تطبيق مونولوث بـAdonisJS وInertia وVue وقاعدة PostgreSQL: صفحة هبوط بالعربية والإنجليزية، ودخول ولوحة وإدارة، وواجهة برمجية وMCP بمفاتيح وصول.",
+    "en": "An AdonisJS monolith with Inertia, Vue and PostgreSQL: a bilingual landing page, sign-in, dashboard and admin, plus an API and MCP with access tokens."
   },
   "appPort": 3333,
   "compose": true,

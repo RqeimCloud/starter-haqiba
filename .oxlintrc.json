@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "import", "vue", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "no-unused-vars": "error",
+    "typescript/no-explicit-any": "off",
+    "import/no-unassigned-import": "off",
+    "unicorn/filename-case": [
+      "error",
+      { "case": "snakeCase", "ignore": ["^[A-Z][A-Za-z]+\\.vue$"] }
+    ]
+  },
+  "ignorePatterns": [".adonisjs/**", "build/**", "public/assets/**", "inertia/components/ui/**"]
+}

@@ -1,4 +1,5 @@
 import env from '#start/env'
+import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
 
 const dbConfig = defineConfig({
@@ -17,6 +18,15 @@ const dbConfig = defineConfig({
         naturalSort: true,
         paths: ['database/migrations'],
       },
+      /**
+       * `node ace migration:run` rewrites database/schema.ts from the real tables in
+       * development. Production only runs migrations; the compiled schema is already built.
+       */
+      schemaGeneration: {
+        enabled: app.inDev,
+        rulesPaths: ['./database/schema_rules.js'],
+      },
+      debug: app.inDev,
     },
   },
 })

@@ -1,0 +1,28 @@
+@let(locale = i18n ? i18n.locale : 'ar')
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ locale === 'ar' ? 'rtl' : 'ltr' }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="view-transition" content="same-origin" />
+    <title data-inertia>
+      App
+    </title>
+    {{-- Apply the saved theme before the first paint, so dark mode never flashes white. --}}
+    <script>
+      try {
+        var mode = localStorage.getItem('vueuse-color-scheme') || 'auto'
+        if (mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+    @vite(['inertia/app.ts'])
+    @inertiaHead()
+    @stack('dumper')
+  </head>
+
+  <body>
+    @inertia()
+  </body>
+</html>

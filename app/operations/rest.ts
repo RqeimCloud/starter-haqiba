@@ -1,0 +1,32 @@
+import { errors } from '@vinejs/vine'
+import type { HttpContext } from '@adonisjs/core/http'
+import { type Operation, OperationError } from '#operations/operation'
+
+/** `/api/v1`: validate the request against the operation's schema, run it, answer JSON. */
+export async function runRest(ctx: HttpContext, op: Operation<any>) {
+  const { request, response, auth, params } = ctx
+  response.header('Cache-Control', 'no-store')
+  response.header('Vary', 'Authorization')
+
+  try {
+    const input = await op.input.validate({ ...request.qs(), ...request.body(), ...params })
+    const data = await op.run(auth.getUserOrFail(), input)
+    return response.status(op.method === 'POST' ? 201 : 200).send({ data })
+  } catch (error) {
+    if (error instanceof errors.E_VALIDATION_ERROR) {
+      return response.unprocessableEntity({
+        error: {
+          code: 'invalid',
+          message: 'Input does not match the schema.',
+          fields: error.messages,
+        },
+      })
+    }
+    if (error instanceof OperationError) {
+      return response
+        .status(error.status)
+        .send({ error: { code: error.code, message: error.message } })
+    }
+    throw error
+  }
+}

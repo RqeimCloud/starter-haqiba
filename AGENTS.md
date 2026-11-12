@@ -1,17 +1,162 @@
 # Working on this app
 
-An AdonisJS 6 monolith with PostgreSQL, run by Rqeim from `compose.yaml`.
+An AdonisJS 7 monolith with PostgreSQL, run by Rqeim Cloud from `compose.yaml`. Server, pages and
+database live in this repository and ship together in one deploy. Use the stack below as it is:
+it was chosen because it is fast, safe, and well known to models, so stay inside it for the best
+and safest results. Do not add a second framework, UI kit, router, state library, or HTTP client.
 
-- **Shape:** `app` is built from the `Dockerfile`; `db` is PostgreSQL. The app reaches it as
-  `db:5432`. Keep `compose.yaml` at the root: it is what runs.
-- **Database changes:** `node ace make:migration <name>`. Write them backward compatible (add,
-  never rename or drop in the same release): the old version may still serve while the new one
-  starts. Migrations run at start, before the app takes visitors; a failed one fails the deploy
-  and the running version stays.
-- **Readiness:** `GET /health` answers 200 only when the database answers. Keep it cheap and keep
-  it checking the database.
-- **Secrets:** never in the repository or in `compose.yaml`. Add them as the project's variables
-  and read them through `start/env.ts`.
-- **Files that must persist:** declare a named volume in `compose.yaml`; anything else is gone at
-  the next deploy.
-- **Checks before you push:** `npm run typecheck` and `npm run lint`.
+## The stack (required)
+
+| Layer       | Use                                                  | Where                                              |
+| ----------- | ---------------------------------------------------- | -------------------------------------------------- |
+| Server      | AdonisJS 7, Lucid, VineJS, `@adonisjs/auth`, i18n    | `app/`, `start/`, `config/`                        |
+| Pages       | **Inertia 3 + Vue 3.5** (`<script setup lang="ts">`) | `inertia/pages/`                                   |
+| Components  | **shadcn-vue** on Reka UI, Tailwind CSS 4            | `inertia/components/ui/`                           |
+| Composables | **VueUse** before writing your own                   | `@vueuse/core`                                     |
+| Motion      | **motion-v** (`motion.*`, `AnimatePresence`)         | wrap pages in `MotionConfig reduced-motion="user"` |
+| Icons       | `@lucide/vue`                                        |                                                    |
+| Tooling     | Vite 8, Oxlint, Oxfmt, TypeScript 6, `vue-tsc`       | `.oxlintrc.json`, `.oxfmtrc.json`                  |
+| Database    | PostgreSQL 18 (`db:5432`)                            | `database/migrations/`                             |
+
+Client libraries are `devDependencies`: Vite bundles them, so the production image stays small.
+Server libraries are `dependencies`.
+
+## Inertia is the only way to render a page
+
+- Every screen is an Inertia page: a controller action returns `inertia.render('<area>/<page>',
+  props)`, and the page declares its props with `defineProps<{...}>()`. The server type-checks
+  `render` against those props.
+- Do not build pages that fetch their own data from JSON endpoints, and do not add Edge pages.
+  `resources/views/inertia_layout.edge` is the only Edge file.
+- Navigate and submit with `Link` and `Form` from `@adonisjs/inertia/vue`, by **route name**
+  (`route="tokens.index"`), never by hard-coded URL. Names are typed from `start/routes.ts`; run
+  `node ace codegen` after changing routes or pages (`node ace serve` does it for you).
+- Shared props (`user`, `locale`, `errors`) and flash (`success`, `error`, `token`) come from
+  `app/middleware/inertia_middleware.ts`. Return models through a transformer, never raw.
+
+## Areas and prefixes
+
+| Prefix       | Who                                  | Layout                     |
+| ------------ | ------------------------------------ | -------------------------- |
+| `/`          | everyone (landing, public pages)     | `inertia/layouts/site.vue` |
+| `/auth`      | guests (sign in, sign up)            | `inertia/layouts/auth.vue` |
+| `/dashboard` | signed-in users                      | `inertia/layouts/app.vue`  |
+| `/admin`     | emails listed in `ADMIN_EMAILS` only | `inertia/layouts/app.vue`  |
+
+New pages go under one of these prefixes, with the matching middleware group in `start/routes.ts`.
+Moving **between** areas animates with the View Transitions API (`defaults.visitOptions` in
+`inertia/app.ts`); moving inside an area swaps instantly. Keep it that way.
+
+## Fast navigation, data from the server
+
+- Links prefetch: `prefetch` (hover) on desktop, `prefetch="mount"` in the phone tab bar. A
+  prefetched page renders at once from the cache and Inertia refreshes it from the server
+  (`cacheFor: ['30s', '5m']`). This is the "client-side" feel on phones; the data still comes
+  from the controller every time.
+- For a detail page opened from a list, use an instant visit (`instant component="..." :page-props`)
+  with the data the list already has; the server's answer replaces it.
+- After a write, Inertia reloads the page's props. Do not keep a client-side copy of server data.
+
+## One action, three doors: the dashboard, `/api/v1`, `/mcp`
+
+- Every action a user or an agent can take is one `operation()` in `app/operations/` with a
+  VineJS input schema, a `risk` (`read`, `write`, `destructive`) and an `/api/v1` path. Add it to
+  `app/operations/index.ts` and it is routed at `/api/v1` and listed as an MCP tool in the same
+  change. The dashboard controller calls the same `run`.
+- Schemas are the contract: describe every field with `.meta({ description })`, bound every
+  number and string, and name operations `verb_noun`. A model can only call what is listed, with
+  exactly those fields, so it cannot invent an endpoint or a field.
+- Refuse expected cases with `OperationError('not_found' | 'conflict')`; let anything else throw.
+- Access tokens are made only in `/dashboard/tokens` (shown once, stored as a hash) and work only
+  as `Authorization: Bearer app_…` on `/api/v1` and `/mcp`. The `api` guard never reads the
+  session cookie, which is why those two prefixes are exempt from CSRF. Never add a route that
+  mints tokens.
+
+## Arabic and English, RTL and LTR
+
+- Every string lives in `resources/lang/ar/app.json` and `resources/lang/en/app.json`: add both
+  in the same change. Pages use `useI18n().t('key')`; the server uses `ctx.i18n.t('app.key')`.
+  Validation messages are in `resources/lang/ar/validator.json`.
+- The server picks the language (cookie, then `Accept-Language`, then Arabic) and renders
+  `lang`/`dir` on `<html>`.
+- Use logical utilities only: `ms-/me-/ps-/pe-`, `start-/end-`, `text-start/end`, `border-s/e`,
+  `rounded-s/e`. Never `ml-/mr-/pl-/pr-/left-/right-`. Arrows and direction icons get
+  `rtl:-scale-x-100`. Emails, URLs, codes and tokens get `dir="ltr"`.
+- Adding a shadcn-vue component: take it from the shadcn-vue registry into
+  `inertia/components/ui/<name>/`, import `cn` from `~/lib/utils`, and convert physical classes
+  to logical ones.
+
+## Security
+
+- Validate every input on the server with VineJS; the browser is never trusted.
+- Authorization lives in the server: scope every query to `auth.user` (see `notes.ts`).
+- Sign-in and sign-up are throttled per IP; `/api/v1` and `/mcp` are throttled before the token
+  is read (`start/limiter.ts`). Keep new public forms behind a throttle.
+- Secrets never go in the repository or in `compose.yaml`: add them as the project's variables in
+  Rqeim and declare them in `start/env.ts`. Never log or render a secret or a token.
+- `/admin` is open to `ADMIN_EMAILS` (a project variable, comma-separated) and answers 404 to
+  everyone else.
+
+## Database and deploys
+
+- `node ace make:migration <name>`. Migrations are backward compatible: add, never rename or drop
+  in the same release, because the old version may still serve while the new one starts.
+  They run at start, before the app takes visitors; a failed one fails the deploy and the running
+  version stays. `database/schema.ts` is regenerated by `migration:run` in development.
+- `GET /health` answers 200 only when the database answers. Keep it cheap.
+- Files that must persist go on a named volume in `compose.yaml`; anything else is gone at the
+  next deploy.
+
+## Workers
+
+- **In the browser**, move CPU-heavy work (parsing a large file, image processing, search over a
+  big list) off the main thread with a module worker, which Vite bundles as is:
+  `new Worker(new URL('./parse.worker.ts', import.meta.url), { type: 'module' })`. Never fetch
+  page data in a worker; data comes from Inertia.
+- **On the server**, keep requests short (a few seconds). Long or retrying work runs in a second
+  compose service built from the same image, with an Ace command (`node ace make:command`):
+
+  ```yaml
+  worker:
+    build: .
+    command: ['node', 'ace', 'jobs:work']
+    environment: # the same block as app's environment
+  ```
+
+  It has no `ports`, so it never takes visitors. For a scheduled task, add `x-rqeim: { schedule:
+  '0 3 * * *' }` to such a service instead of a timer inside the app.
+
+## WhatsApp: gowa on the internal network
+
+If the app needs to send WhatsApp messages, use **gowa** as an internal service. It must never be
+published: no `ports`, only `expose`, so only this app reaches it at `http://gowa:3000`.
+
+```yaml
+gowa:
+  image: aldinokemal2104/go-whatsapp-web-multidevice:v9.9.0
+  expose:
+    - '3000'
+  environment:
+    APP_PORT: '3000'
+    APP_BASIC_AUTH: app:${SERVICE_PASSWORD_GOWA}
+  volumes:
+    - gowa:/app/storages # the WhatsApp session; losing it means pairing again
+# and under `volumes:` at the bottom: gowa:
+```
+
+In `app`'s environment add `GOWA_URL: http://gowa:3000` and
+`GOWA_BASIC_AUTH: app:${SERVICE_PASSWORD_GOWA}`, then set the project variable `GOWA_DEVICE_ID`.
+
+- Send with `sendWhatsApp(phone, message)` from `app/services/whatsapp.ts`. `phone` is digits
+  with the country code (`9665XXXXXXXX`). It throws when gowa refuses; store each attempt (to,
+  status, error) before sending if delivery matters, so a failure is a row you can read.
+- `GOWA_DEVICE_ID` is the device's `id` from `GET /devices`, **not** a phone number.
+  `404 DEVICE_NOT_FOUND` or `400 DEVICE_ID_REQUIRED` mean configuration, never a bad recipient.
+- To pair the phone once, add a temporary **private** address in Rqeim pointing at
+  `gowa:3000`, scan the QR, then remove the address.
+- Test with the owner's own number, never a customer's.
+
+## Checks before you push
+
+`npm run typecheck`, `npm run lint` and `npm run format`. A push to the default branch deploys
+production.

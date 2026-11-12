@@ -1,0 +1,4 @@
+{
+  "E_INVALID_CREDENTIALS": "The email or password is not right.",
+  "E_TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again."
+}

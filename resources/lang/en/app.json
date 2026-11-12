@@ -1,0 +1,132 @@
+{
+  "name": "Your app",
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "notes": "Notes",
+    "tokens": "Access tokens",
+    "admin": "Admin",
+    "login": "Sign in",
+    "signup": "Create account",
+    "logout": "Sign out",
+    "language": "العربية",
+    "theme": "Theme",
+    "menu": "Navigation"
+  },
+  "landing": {
+    "badge": "Runs on Rqeim Cloud · AdonisJS",
+    "title": "One app. One codebase. One deploy.",
+    "lead": "This is a monolith template: server, interface and database live in one repository and ship together. You start with real pages, sign-in, an API and agent tools, then change anything you like.",
+    "start": "Get started",
+    "open": "Open your dashboard",
+    "why": {
+      "title": "Why a monolith?",
+      "lead": "Most apps do not need ten services. They need code one person can hold in their head, and deploys that do not break.",
+      "one": {
+        "title": "One place for the truth",
+        "body": "Routes, validation, permissions and data live on the server. The interface renders what it sends, so no rule is written twice."
+      },
+      "two": {
+        "title": "No API in between",
+        "body": "Inertia hands each page and its data from the controller straight to Vue. It navigates like a single-page app, and the data always comes from the server."
+      },
+      "three": {
+        "title": "One atomic deploy",
+        "body": "Code, interface and migrations ship together in one release. No coordination between services, no versions out of step."
+      },
+      "four": {
+        "title": "Easy for agents",
+        "body": "One well-known structure, plus MCP tools and access tokens out of the box, so a model works from the app's facts instead of guessing."
+      }
+    },
+    "how": {
+      "title": "How it runs on Rqeim Cloud",
+      "one": {
+        "title": "A copy for development",
+        "body": "Work on a separate copy with data cloned from production, and a private preview of your own."
+      },
+      "two": {
+        "title": "Push to the main branch",
+        "body": "Rqeim builds the image once and runs migrations before any visitor arrives."
+      },
+      "three": {
+        "title": "Swap without downtime",
+        "body": "The new version is checked on /health and only replaces the old one once it is ready."
+      },
+      "four": {
+        "title": "Automatic backups",
+        "body": "PostgreSQL is backed up daily, and you can restore to a new copy without deleting anything."
+      }
+    },
+    "stack": {
+      "title": "What is in the template",
+      "lead": "The latest release of everything, chosen because it is fast, safe and well known to models.",
+      "framework": "AdonisJS is the framework available on Rqeim Cloud today; more will follow."
+    },
+    "cta": {
+      "title": "Everything after this is yours",
+      "body": "Change this page or delete it. Sign-in, the dashboard, admin and the API stay ready underneath."
+    },
+    "footer": "Runs on Rqeim Cloud",
+    "preview": "The same operation the page runs"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginLead": "Sign in to pick up where you left off.",
+    "signupTitle": "Create your account",
+    "signupLead": "One minute and you are in.",
+    "fullName": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordConfirmation": "Confirm password",
+    "submitLogin": "Sign in",
+    "submitSignup": "Create account",
+    "wait": "One moment…",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Hello {name}",
+    "notesLead": "Your notes live in the app's database. The dashboard, the API and MCP all run the same operation.",
+    "notePlaceholder": "Write a note",
+    "add": "Save",
+    "delete": "Delete",
+    "empty": "No notes yet.",
+    "saved": "Note saved.",
+    "deleted": "Note deleted."
+  },
+  "tokens": {
+    "title": "Access tokens",
+    "lead": "A token opens the /api/v1 API and the MCP server at /mcp with your permissions. It is shown once; delete it whenever you like.",
+    "name": "Token name",
+    "namePlaceholder": "e.g. Writing agent",
+    "create": "Create token",
+    "revoke": "Delete",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "created": "Copy the token now; it will not be shown again.",
+    "revoked": "Token deleted.",
+    "empty": "No tokens yet.",
+    "lastUsed": "Last used",
+    "never": "Never used",
+    "connect": "Connect",
+    "connectLead": "Add the MCP server to your agent with this address and the token in the Authorization header."
+  },
+  "admin": {
+    "title": "Admin",
+    "lead": "Open to the emails in ADMIN_EMAILS only.",
+    "users": "Users",
+    "email": "Email",
+    "name": "Name",
+    "joined": "Joined",
+    "total": "{count} users"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The link may have changed or the page was removed.",
+    "serverTitle": "Something went wrong",
+    "serverBody": "The error was logged. Try again in a moment.",
+    "back": "Back to home"
+  }
+}

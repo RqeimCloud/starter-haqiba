@@ -1,5 +1,6 @@
 # One application and its database. Rqeim runs it as is: service names are the addresses
 # (`db:5432`), and every SERVICE_* value is generated once per environment and kept secret.
+# Project variables (set in Rqeim) win over the values here; put real secrets there.
 services:
   app:
     build: .
@@ -11,8 +12,10 @@ services:
       PORT: '3333'
       LOG_LEVEL: info
       NODE_ENV: production
-      SESSION_DRIVER: cookie
       APP_KEY: ${SERVICE_PASSWORD_64_APPKEY}
+      APP_URL: ${RQEIM_PUBLIC_URL}
+      SESSION_DRIVER: cookie
+      LIMITER_STORE: memory
       DB_HOST: db
       DB_PORT: '5432'
       DB_USER: app
@@ -23,13 +26,14 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:17
+    image: postgres:18
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
       POSTGRES_DB: app
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # PostgreSQL 18+ keeps its data under a versioned folder inside this path.
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U app -d app']
       interval: 5s

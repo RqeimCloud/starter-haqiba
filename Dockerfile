@@ -1,16 +1,18 @@
-# Built once per commit; the running machine never builds.
-FROM node:22-alpine AS build
+# Built once per commit in Rqeim's build Job; the running machine never builds.
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN node ace build
 
-FROM node:22-alpine
+FROM node:24-alpine
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build /app/build ./
-RUN npm ci --omit=dev
+COPY --from=build --chown=node:node /app/build ./
+# Client libraries are devDependencies: Vite already bundled them into public/assets.
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+USER node
 EXPOSE 3333
 # Migrations run before the app takes visitors; a failed one fails the deploy.
 CMD ["sh", "-c", "node ace migration:run --force && node bin/server.js"]

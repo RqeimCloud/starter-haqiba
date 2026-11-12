@@ -1,0 +1,23 @@
+{
+  "shared": {
+    "fields": {
+      "fullName": "الاسم",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "passwordConfirmation": "تأكيد كلمة المرور",
+      "body": "الملاحظة",
+      "name": "الاسم"
+    },
+    "messages": {
+      "required": "{field} مطلوب",
+      "string": "{field} يجب أن يكون نصًا",
+      "email": "اكتب بريدًا إلكترونيًا صحيحًا",
+      "minLength": "{field} لا يقل عن {min} أحرف",
+      "maxLength": "{field} لا يزيد عن {max} حرفًا",
+      "sameAs": "{field} لا يطابق {otherField}",
+      "database.unique": "هذا {field} مستخدم من قبل",
+      "number": "{field} يجب أن يكون رقمًا",
+      "range": "{field} بين {min} و{max}"
+    }
+  }
+}
