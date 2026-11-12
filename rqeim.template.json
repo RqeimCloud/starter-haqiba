@@ -1,0 +1,10 @@
+{
+  "label": { "ar": "AdonisJS مع PostgreSQL", "en": "AdonisJS with PostgreSQL" },
+  "description": {
+    "ar": "تطبيق AdonisJS بقاعدة PostgreSQL، جاهز للتعديل والنشر.",
+    "en": "An AdonisJS app with a PostgreSQL database, ready to change and publish."
+  },
+  "appPort": 3333,
+  "compose": true,
+  "healthPath": "/health"
+}

@@ -1,0 +1,40 @@
+# One application and its database. Rqeim runs it as is: service names are the addresses
+# (`db:5432`), and every SERVICE_* value is generated once per environment and kept secret.
+services:
+  app:
+    build: .
+    ports:
+      - '3333'
+    environment:
+      TZ: UTC
+      HOST: 0.0.0.0
+      PORT: '3333'
+      LOG_LEVEL: info
+      NODE_ENV: production
+      SESSION_DRIVER: cookie
+      APP_KEY: ${SERVICE_PASSWORD_64_APPKEY}
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_USER: app
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      DB_DATABASE: app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
