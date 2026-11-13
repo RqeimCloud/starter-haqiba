@@ -39,7 +39,9 @@ const props = defineProps<{
 
 const inertiaPage = usePage()
 const { t, date } = useI18n()
-const canManage = computed(() => inertiaPage.props.user?.permissions.includes('users.manage') ?? false)
+const canManage = computed(
+  () => inertiaPage.props.user?.permissions.includes('users.manage') ?? false
+)
 
 /** The list's own address with the search kept, so paging stays inside the results. */
 const pageUrl = (number: number) => {
