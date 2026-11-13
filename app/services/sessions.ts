@@ -10,6 +10,8 @@ export const sessionVersionKey = 'sessionVersion'
 
 /** Every sign-in goes through here: a new session id, stamped with the current version. */
 export async function signIn(ctx: HttpContext, user: User, remember = false) {
+  // A user created in this request has no `session_version` yet (the database default).
+  if (user.sessionVersion === undefined) await user.refresh()
   ctx.session.regenerate()
   await ctx.auth.use('web').login(user, remember)
   ctx.session.put(sessionVersionKey, user.sessionVersion)
