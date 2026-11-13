@@ -21,6 +21,38 @@ export default class SeoController {
     ].join('\n')
   }
 
+  /**
+   * The web app manifest, in the visitor's language. Installing the app needs nothing more:
+   * there is no service worker on purpose, so nothing is cached and every change shows at once.
+   */
+  async manifest({ i18n, response }: HttpContext) {
+    response.header('Content-Type', 'application/manifest+json; charset=utf-8')
+    response.header('Cache-Control', 'no-cache')
+    return {
+      name: i18n.t('app.name'),
+      short_name: i18n.t('app.name'),
+      description: i18n.t('app.meta.description'),
+      lang: i18n.locale,
+      dir: i18n.locale === 'ar' ? 'rtl' : 'ltr',
+      id: '/',
+      start_url: '/dashboard',
+      scope: '/',
+      display: 'standalone',
+      theme_color: '#09090b',
+      background_color: '#09090b',
+      icons: [
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        {
+          src: '/icons/icon-maskable-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+      ],
+    }
+  }
+
   async sitemap({ response }: HttpContext) {
     const urls = publicPaths
       .map((path) => `  <url><loc>${new URL(path, env.get('APP_URL')).href}</loc></url>`)

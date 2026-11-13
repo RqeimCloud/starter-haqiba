@@ -10,11 +10,15 @@
   "appPort": 3333,
   "compose": true,
   "healthPath": "/health",
-  "version": 1,
+  "version": 2,
   "upgrades": [
     {
       "version": 1,
       "notes": "Baseline: bring this project in line with the AdonisJS template (github.com/RqeimCloud/template-adonisjs, main). Read the template's AGENTS.md first, then port what this project lacks, adapting to its own pages and data. Keep the project's own features; do not overwrite its pages.\n\n1. Error log and fix loop: migration for `error_logs`, `app/services/error_log.ts` (recordError, redact), `report()` in `app/exceptions/handler.ts`, `/client-errors` and `/csp-report` (`app/controllers/reports_controller.ts`, `reportThrottle`), `inertia/lib/error_reporter.ts` installed in `inertia/app.ts`, warnings for bad input in `app/operations/rest.ts` and `mcp.ts`.\n2. Activity log: migration for `activity_logs`, `app/services/activity.ts`, `perform()` and `admin` in `app/operations/operation.ts`; route every door through `perform`. Admin operations `list_errors`, `resolve_error`, `list_activity` and the pages `/admin/errors`, `/admin/activity`.\n3. Job queue: migration for `jobs`, `app/services/jobs.ts`, `job_list.ts`, `start/jobs.ts` imported from `bin/server.ts` (`app.ready`), `commands/jobs_work.ts`.\n4. Email: `@adonisjs/mail`, `config/mail.ts`, `app/services/mail.ts`, SMTP_* and MAIL_FROM_* in `start/env.ts`; password reset and email confirmation by signed links (`app/services/account_links.ts`, `email_verified_at` migration).\n5. Files: `uploads` table, `/dashboard/files`, the `uploads` volume in compose.yaml and `UPLOADS_DIR`.\n6. CSP on with a nonce (`config/shield.ts`, `cspNonce` in the layout), robots.txt, sitemap.xml, server-rendered meta tags, `/privacy` and `/terms`.\n7. Tests in `tests/functional/logs.spec.ts` and `accounts.spec.ts`; run `node ace test` in the copy.\n\nMigrations are additive only. Publish from the copy after typecheck, lint and tests pass, then record version 1."
+    },
+    {
+      "version": 2,
+      "notes": "Files through Drive and an installable app. Read the template's AGENTS.md (\"Jobs, email and files\", \"Search engines and legal pages\").\n\n1. Drive: install `@adonisjs/drive`, add `config/drive.ts` (one private `fs` disk at `UPLOADS_DIR`, `serveFiles: false`) and its provider in `adonisrc.ts`. Replace direct file-system reads and writes of uploads with `drive.use()` (`moveFromFs`, `getStream`, `delete`) as in `app/controllers/files_controller.ts`; the stored keys stay the same, so no data moves.\n2. PWA with no service worker: `/manifest.webmanifest` (`SeoController.manifest`), the icons in `public/icons/` (use the project's own mark), and the manifest, theme-color and icon tags in `resources/views/inertia_layout.edge`. Do not add a service worker or any caching.\n\nPublish from the copy after typecheck, lint and tests pass, then record version 2."
     }
   ]
 }

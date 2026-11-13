@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"sitemap.xml"]],
     types: placeholder as Registry['sitemap']['types'],
   },
+  'manifest': {
+    methods: ["GET","HEAD"],
+    pattern: '/manifest.webmanifest',
+    tokens: [[0,"manifest.webmanifest"]],
+    types: placeholder as Registry['manifest']['types'],
+  },
   'health': {
     methods: ["GET","HEAD"],
     pattern: '/health',

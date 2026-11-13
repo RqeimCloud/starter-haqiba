@@ -7,6 +7,7 @@ export interface ApiDefinition {
   terms: typeof routes['terms']
   robots: typeof routes['robots']
   sitemap: typeof routes['sitemap']
+  manifest: typeof routes['manifest']
   health: typeof routes['health']
   locale: {
     update: typeof routes['locale.update']

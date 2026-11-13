@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { unlink } from 'node:fs/promises'
-import { join } from 'node:path'
 import Upload from '#models/upload'
+import drive from '@adonisjs/drive/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import { recordActivity } from '#services/activity'
-import { uploadsDir } from '#services/uploads'
 import { uploadValidator } from '#validators/user'
+
+/** `attachment` with the visitor's file name, safe for any language (RFC 6266 / 5987). */
+const attachment = (name: string) => {
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, '_')
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`
+}
 
 /** A user's own files. Every query is scoped to the signed-in user. */
 export default class FilesController {
@@ -26,9 +30,10 @@ export default class FilesController {
   async store({ request, response, auth, session, i18n }: HttpContext) {
     const { file } = await request.validateUsing(uploadValidator)
     const user = auth.getUserOrFail()
-    // The stored name is ours; the visitor's name is only shown back, never used as a path.
+    // The key is ours; the visitor's name is only shown back, never used as a path.
     const storedName = `${randomUUID()}.${file.extname}`
-    await file.move(uploadsDir(), { name: storedName })
+    // `drive.use()`, not `file.moveToDisk()`: that macro's types do not reach core 7's file type.
+    await drive.use().moveFromFs(file.tmpPath!, storedName)
     const upload = await Upload.create({
       userId: user.id,
       name: file.clientName.slice(0, 255),
@@ -52,8 +57,11 @@ export default class FilesController {
       .where('userId', auth.getUserOrFail().id)
       .where('id', params.id)
       .firstOrFail()
+    response.header('Content-Type', file.mime)
+    response.header('Content-Length', String(file.size))
+    response.header('Content-Disposition', attachment(file.name))
     response.header('Cache-Control', 'private, no-store')
-    return response.attachment(join(uploadsDir(), file.storedName), file.name)
+    return response.stream(await drive.use().getStream(file.storedName))
   }
 
   async destroy({ params, response, auth, session, i18n }: HttpContext) {
@@ -61,7 +69,10 @@ export default class FilesController {
     const file = await Upload.query().where('userId', user.id).where('id', params.id).firstOrFail()
     await file.delete()
     // The row is gone first: a file left behind is waste, a row without its file is a 404 later.
-    await unlink(join(uploadsDir(), file.storedName)).catch(() => {})
+    await drive
+      .use()
+      .delete(file.storedName)
+      .catch(() => {})
     await recordActivity({
       userId: user.id,
       door: 'web',

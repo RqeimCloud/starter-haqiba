@@ -9,6 +9,7 @@ export type ScannedRoutes = {
     'terms': { paramsTuple?: []; params?: {} }
     'robots': { paramsTuple?: []; params?: {} }
     'sitemap': { paramsTuple?: []; params?: {} }
+    'manifest': { paramsTuple?: []; params?: {} }
     'health': { paramsTuple?: []; params?: {} }
     'locale.update': { paramsTuple: [ParamValue]; params: {'locale': ParamValue} }
     'reports.client': { paramsTuple?: []; params?: {} }
@@ -54,6 +55,7 @@ export type ScannedRoutes = {
     'terms': { paramsTuple?: []; params?: {} }
     'robots': { paramsTuple?: []; params?: {} }
     'sitemap': { paramsTuple?: []; params?: {} }
+    'manifest': { paramsTuple?: []; params?: {} }
     'health': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }
@@ -79,6 +81,7 @@ export type ScannedRoutes = {
     'terms': { paramsTuple?: []; params?: {} }
     'robots': { paramsTuple?: []; params?: {} }
     'sitemap': { paramsTuple?: []; params?: {} }
+    'manifest': { paramsTuple?: []; params?: {} }
     'health': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }

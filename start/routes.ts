@@ -21,6 +21,7 @@ router.on('/privacy').renderInertia('legal', { page: 'privacy' }).as('privacy')
 router.on('/terms').renderInertia('legal', { page: 'terms' }).as('terms')
 router.get('/robots.txt', [controllers.Seo, 'robots']).as('robots')
 router.get('/sitemap.xml', [controllers.Seo, 'sitemap']).as('sitemap')
+router.get('/manifest.webmanifest', [controllers.Seo, 'manifest']).as('manifest')
 router.get('/health', [controllers.Health]).as('health')
 router.post('/locale/:locale', [controllers.Locale, 'update']).as('locale.update')
 

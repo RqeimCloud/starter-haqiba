@@ -156,10 +156,14 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   with no token table: a reset link is bound to the current password and dies once it changes;
   a confirmation link lasts 24 hours. `/auth/forgot-password` answers the same whether the email
   has an account or not.
-- **Files** live on the `uploads` volume (`UPLOADS_DIR`), which Rqeim keeps across deploys and
-  archives daily. `/dashboard/files` shows the pattern: validate size and extension, store under
-  a random name, keep the visitor's name only in the database, scope every query to the user,
-  and serve with `response.attachment` (always a download, never inline).
+- **Files** go through `@adonisjs/drive` (`config/drive.ts`), whose `fs` disk sits on the
+  `uploads` volume (`UPLOADS_DIR`) that Rqeim keeps across deploys and archives daily. Read and
+  write with `drive.use()` (`moveFromFs`, `getStream`, `delete`), never with paths, so moving
+  to object storage later is a config change. The disk is private (`serveFiles: false`): a file
+  reaches the browser only through a route that checks its owner. `/dashboard/files` shows the
+  pattern: validate size and extension, store under a random key, keep the visitor's name only
+  in the database, scope every query to the user, and stream it as a download
+  (`Content-Disposition: attachment`, `no-store`), never inline.
 
 ## Search engines and legal pages
 
@@ -167,6 +171,11 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   page to `publicPaths` there when you add one under `/`.
 - `description` and Open Graph tags are rendered on the server in
   `resources/views/inertia_layout.edge` from `app.meta.*`, so link previews work without JS.
+- **Installable app (PWA) with no service worker, on purpose.** `/manifest.webmanifest`
+  (`SeoController.manifest`, in the visitor's language) and the icons in `public/icons/` are all
+  it takes to install. Do not add a service worker or `vite-plugin-pwa`: a cache would serve an
+  old build after every deploy and break the quick edit-and-see loop. Replace the icons with the
+  owner's mark (192, 512, maskable 512 with the mark inside the middle 80%, apple-touch 180).
 - `/privacy` and `/terms` are template text in `resources/lang/*/app.json` (`legal.*`): replace
   it with the owner's own before launch.
 
