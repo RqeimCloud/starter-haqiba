@@ -50,6 +50,14 @@ export interface ApiDefinition {
     show: typeof routes['files.show']
     destroy: typeof routes['files.destroy']
   }
+  settings: {
+    index: typeof routes['settings.index']
+    profile: typeof routes['settings.profile']
+    password: typeof routes['settings.password']
+    email: typeof routes['settings.email']
+    export: typeof routes['settings.export']
+    destroy: typeof routes['settings.destroy']
+  }
   admin: typeof routes['admin'] & {
     errors: typeof routes['admin.errors']
     resolve: typeof routes['admin.resolve']

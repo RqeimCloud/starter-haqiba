@@ -3,16 +3,19 @@
 A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue (RTL and LTR),
 Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page with
 privacy and terms pages, sign-in with password reset and email confirmation at `/auth`, a
-dashboard with files at `/dashboard`, an admin area at `/admin` with the error and activity
+dashboard with files and account settings (email, password, data export, deletion) at
+`/dashboard`, an admin area at `/admin` with the error and activity
 logs, a job queue on PostgreSQL, files through Drive, an installable web app (no service
 worker, so nothing is cached), a strict Content-Security-Policy, and bearer-token access at
 `/api/v1` and `/mcp`.
 
 Rqeim builds it from the `Dockerfile` and runs it from `compose.yaml`; `GET /health` is the
-readiness check. The rules for changing it are in `AGENTS.md`.
+readiness check. The rules for changing it are in `AGENTS.md`; local agents also get the Context7 docs server
+from `.mcp.json` (and `opencode.json`).
 
 ```bash
 npm install
 cp .env.example .env && node ace generate:key
+node ace migration:run && node ace db:seed   # admin@example.com / password
 npm run dev
 ```

@@ -35,3 +35,23 @@ export const uploadValidator = vine.create({
     extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'txt', 'csv', 'docx', 'xlsx', 'zip'],
   }),
 })
+
+/** Account settings: every change that could lock the owner out asks for the password again. */
+export const profileValidator = vine.create({
+  fullName: vine.string().trim().maxLength(100).nullable(),
+})
+
+export const passwordChangeValidator = vine.create({
+  currentPassword: vine.string(),
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
+export const emailChangeValidator = vine.create({
+  email: email().unique({ table: 'users', column: 'email' }),
+  currentPassword: vine.string(),
+})
+
+export const confirmPasswordValidator = vine.create({
+  currentPassword: vine.string(),
+})

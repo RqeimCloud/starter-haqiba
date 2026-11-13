@@ -18,6 +18,7 @@ declare module '@adonisjs/inertia/types' {
     'auth/signup': ExtractProps<(typeof import('../../inertia/pages/auth/signup.vue'))['default']>
     'dashboard/files': ExtractProps<(typeof import('../../inertia/pages/dashboard/files.vue'))['default']>
     'dashboard/index': ExtractProps<(typeof import('../../inertia/pages/dashboard/index.vue'))['default']>
+    'dashboard/settings': ExtractProps<(typeof import('../../inertia/pages/dashboard/settings.vue'))['default']>
     'dashboard/tokens': ExtractProps<(typeof import('../../inertia/pages/dashboard/tokens.vue'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.vue'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>

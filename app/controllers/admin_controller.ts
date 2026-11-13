@@ -5,10 +5,13 @@ import { listActivity, listErrors, resolveError } from '#operations/admin'
 
 /** The admin pages run the same operations an admin's agent calls through MCP. */
 export default class AdminController {
-  async index({ inertia }: HttpContext) {
-    const users = await User.query().orderBy('id', 'desc').paginate(1, 50)
+  async index({ inertia, request }: HttpContext) {
+    const page = Math.max(1, Number.parseInt(String(request.qs().page ?? '1'), 10) || 1)
+    const users = await User.query().orderBy('id', 'desc').paginate(page, 50)
     return inertia.render('admin/index', {
       total: users.total,
+      page: users.currentPage,
+      lastPage: users.lastPage,
       users: users.all().map((user) => ({
         id: user.id,
         email: user.email,

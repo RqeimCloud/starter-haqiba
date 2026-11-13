@@ -2,7 +2,10 @@
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import AdminTabs from '~/components/admin_tabs.vue'
+import { Link } from '@adonisjs/inertia/vue'
 import { Badge } from '~/components/ui/badge'
+import { buttonVariants } from '~/components/ui/button'
+import { urlFor } from '~/client'
 import { Card, CardContent } from '~/components/ui/card'
 import {
   Table,
@@ -16,6 +19,8 @@ import { useI18n } from '~/lib/i18n'
 
 defineProps<{
   total: number
+  page: number
+  lastPage: number
   users: {
     id: number
     email: string
@@ -63,5 +68,29 @@ const { t, date } = useI18n()
         </Table>
       </CardContent>
     </Card>
+
+    <nav
+      v-if="lastPage > 1"
+      class="mt-4 flex items-center justify-between gap-2"
+      :aria-label="t('admin.users')"
+    >
+      <Link
+        v-if="page > 1"
+        :href="`${urlFor('admin')}?page=${page - 1}`"
+        :class="buttonVariants({ variant: 'outline', size: 'sm' })"
+        >{{ t('admin.previous') }}</Link
+      >
+      <span v-else />
+      <span class="text-muted-foreground text-sm">{{
+        t('admin.page', { page, last: lastPage })
+      }}</span>
+      <Link
+        v-if="page < lastPage"
+        :href="`${urlFor('admin')}?page=${page + 1}`"
+        :class="buttonVariants({ variant: 'outline', size: 'sm' })"
+        >{{ t('admin.next') }}</Link
+      >
+      <span v-else />
+    </nav>
   </AppLayout>
 </template>

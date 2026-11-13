@@ -14,7 +14,9 @@
     "menu": "Navigation",
     "files": "Files",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "settings": "Settings",
+    "skip": "Skip to content"
   },
   "landing": {
     "badge": "Runs on Rqeim Cloud · AdonisJS",
@@ -168,7 +170,10 @@
     "deletedUser": "Deleted user",
     "action": "Action",
     "when": "When",
-    "stack": "Stack trace"
+    "stack": "Stack trace",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {last}"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -217,5 +222,28 @@
       "title": "Terms of use",
       "body": "By using this app you agree to use it lawfully and not to try to reach other users’ data or disrupt the service.\n\nYou own what you upload and write. You are responsible for keeping your password and access tokens safe.\n\nWe may change or stop parts of the service, and we will tell you in advance when a change affects your data.\n\nThe service is provided as it is. Contact us with any question about these terms."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "lead": "Your name, email, password and data.",
+    "profile": "Profile",
+    "save": "Save",
+    "saved": "Saved.",
+    "email": "Email",
+    "emailLead": "You will need to confirm the new address from the link we send to it.",
+    "changeEmail": "Change email",
+    "emailChanged": "Your email is changed. Confirm it from the link we sent.",
+    "password": "Password",
+    "passwordLead": "Every older reset link stops working once you save.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "wrongPassword": "Your current password is not right.",
+    "data": "Your data",
+    "dataLead": "Download everything this app keeps about you, in one file. Your files download one by one from the Files page.",
+    "download": "Download my data",
+    "delete": "Delete account",
+    "deleteLead": "Your account, notes, files and access tokens are deleted for good. This cannot be undone.",
+    "deleteConfirm": "Delete my account for good",
+    "deleted": "Your account is deleted."
   }
 }

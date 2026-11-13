@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import Brand from '~/components/brand.vue'
 import FlashToasts from '~/components/flash_toasts.vue'
+import SkipLink from '~/components/skip_link.vue'
 import LocaleSwitch from '~/components/locale_switch.vue'
 import ThemeToggle from '~/components/theme_toggle.vue'
 import { buttonVariants } from '~/components/ui/button'
@@ -14,6 +15,7 @@ const { t } = useI18n()
 
 <template>
   <div class="relative flex min-h-dvh flex-col overflow-x-clip">
+    <SkipLink />
     <div
       class="canvas-grid pointer-events-none absolute inset-x-0 top-0 h-[38rem]"
       aria-hidden="true"
@@ -40,7 +42,7 @@ const { t } = useI18n()
       </div>
     </header>
 
-    <main class="relative flex-1">
+    <main id="main" tabindex="-1" class="outline-none relative flex-1">
       <slot />
     </main>
 

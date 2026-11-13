@@ -35,6 +35,12 @@ export type ScannedRoutes = {
     'files.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'files.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'email_verification.store': { paramsTuple?: []; params?: {} }
+    'settings.index': { paramsTuple?: []; params?: {} }
+    'settings.profile': { paramsTuple?: []; params?: {} }
+    'settings.password': { paramsTuple?: []; params?: {} }
+    'settings.email': { paramsTuple?: []; params?: {} }
+    'settings.export': { paramsTuple?: []; params?: {} }
+    'settings.destroy': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
     'admin.errors': { paramsTuple?: []; params?: {} }
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -66,6 +72,8 @@ export type ScannedRoutes = {
     'tokens.index': { paramsTuple?: []; params?: {} }
     'files.index': { paramsTuple?: []; params?: {} }
     'files.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'settings.index': { paramsTuple?: []; params?: {} }
+    'settings.export': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
     'admin.errors': { paramsTuple?: []; params?: {} }
     'admin.activity': { paramsTuple?: []; params?: {} }
@@ -92,6 +100,8 @@ export type ScannedRoutes = {
     'tokens.index': { paramsTuple?: []; params?: {} }
     'files.index': { paramsTuple?: []; params?: {} }
     'files.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'settings.index': { paramsTuple?: []; params?: {} }
+    'settings.export': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
     'admin.errors': { paramsTuple?: []; params?: {} }
     'admin.activity': { paramsTuple?: []; params?: {} }
@@ -110,6 +120,9 @@ export type ScannedRoutes = {
     'tokens.store': { paramsTuple?: []; params?: {} }
     'files.store': { paramsTuple?: []; params?: {} }
     'email_verification.store': { paramsTuple?: []; params?: {} }
+    'settings.profile': { paramsTuple?: []; params?: {} }
+    'settings.password': { paramsTuple?: []; params?: {} }
+    'settings.email': { paramsTuple?: []; params?: {} }
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.resolve_error': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -119,6 +132,7 @@ export type ScannedRoutes = {
     'dashboard.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tokens.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'files.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'settings.destroy': { paramsTuple?: []; params?: {} }
     'api.delete_note': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }

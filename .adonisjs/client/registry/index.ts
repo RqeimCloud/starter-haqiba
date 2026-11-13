@@ -194,6 +194,42 @@ const routes = {
     tokens: [[0,"dashboard"],[0,"verify-email"]],
     types: placeholder as Registry['email_verification.store']['types'],
   },
+  'settings.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/settings',
+    tokens: [[0,"dashboard"],[0,"settings"]],
+    types: placeholder as Registry['settings.index']['types'],
+  },
+  'settings.profile': {
+    methods: ["POST"],
+    pattern: '/dashboard/settings/profile',
+    tokens: [[0,"dashboard"],[0,"settings"],[0,"profile"]],
+    types: placeholder as Registry['settings.profile']['types'],
+  },
+  'settings.password': {
+    methods: ["POST"],
+    pattern: '/dashboard/settings/password',
+    tokens: [[0,"dashboard"],[0,"settings"],[0,"password"]],
+    types: placeholder as Registry['settings.password']['types'],
+  },
+  'settings.email': {
+    methods: ["POST"],
+    pattern: '/dashboard/settings/email',
+    tokens: [[0,"dashboard"],[0,"settings"],[0,"email"]],
+    types: placeholder as Registry['settings.email']['types'],
+  },
+  'settings.export': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/settings/export',
+    tokens: [[0,"dashboard"],[0,"settings"],[0,"export"]],
+    types: placeholder as Registry['settings.export']['types'],
+  },
+  'settings.destroy': {
+    methods: ["DELETE"],
+    pattern: '/dashboard/settings',
+    tokens: [[0,"dashboard"],[0,"settings"]],
+    types: placeholder as Registry['settings.destroy']['types'],
+  },
   'admin': {
     methods: ["GET","HEAD"],
     pattern: '/admin',

@@ -6,7 +6,8 @@
       "password": "كلمة المرور",
       "passwordConfirmation": "تأكيد كلمة المرور",
       "body": "الملاحظة",
-      "name": "الاسم"
+      "name": "الاسم",
+      "currentPassword": "كلمة المرور الحالية"
     },
     "messages": {
       "required": "{field} مطلوب",

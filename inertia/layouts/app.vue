@@ -3,9 +3,18 @@ import { computed, type Component } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import { Form } from '@adonisjs/inertia/vue'
-import { FolderOpen, KeyRound, LogOut, MailWarning, NotebookPen, Shield } from '@lucide/vue'
+import {
+  FolderOpen,
+  KeyRound,
+  LogOut,
+  MailWarning,
+  NotebookPen,
+  Settings,
+  Shield,
+} from '@lucide/vue'
 import Brand from '~/components/brand.vue'
 import FlashToasts from '~/components/flash_toasts.vue'
+import SkipLink from '~/components/skip_link.vue'
 import LocaleSwitch from '~/components/locale_switch.vue'
 import ThemeToggle from '~/components/theme_toggle.vue'
 import { Button, buttonVariants } from '~/components/ui/button'
@@ -18,13 +27,14 @@ const { t } = useI18n()
 
 type Item = {
   label: string
-  route: 'dashboard' | 'files.index' | 'tokens.index' | 'admin'
+  route: 'dashboard' | 'files.index' | 'tokens.index' | 'settings.index' | 'admin'
   icon: Component
 }
 const items = computed<Item[]>(() => [
   { label: t('nav.notes'), route: 'dashboard', icon: NotebookPen },
   { label: t('nav.files'), route: 'files.index', icon: FolderOpen },
   { label: t('nav.tokens'), route: 'tokens.index', icon: KeyRound },
+  { label: t('nav.settings'), route: 'settings.index', icon: Settings },
   ...(page.props.user?.isAdmin
     ? [{ label: t('nav.admin'), route: 'admin' as const, icon: Shield }]
     : []),
@@ -38,6 +48,7 @@ const isActive = (route: Item['route']) =>
 
 <template>
   <div class="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)]">
+    <SkipLink />
     <header class="bg-background/80 sticky top-0 z-20 border-b backdrop-blur">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <div class="flex items-center gap-6">
@@ -78,7 +89,11 @@ const isActive = (route: Item['route']) =>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-28 sm:px-6 md:pb-10">
+    <main
+      id="main"
+      tabindex="-1"
+      class="mx-auto w-full max-w-5xl flex-1 outline-none px-4 py-8 pb-28 sm:px-6 md:pb-10"
+    >
       <div
         v-if="page.props.mailEnabled && page.props.user && !page.props.user.emailVerified"
         class="bg-muted mb-6 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"

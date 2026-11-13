@@ -10,7 +10,7 @@
   "appPort": 3333,
   "compose": true,
   "healthPath": "/health",
-  "version": 2,
+  "version": 3,
   "upgrades": [
     {
       "version": 1,
@@ -19,6 +19,10 @@
     {
       "version": 2,
       "notes": "Files through Drive and an installable app. Read the template's AGENTS.md (\"Jobs, email and files\", \"Search engines and legal pages\").\n\n1. Drive: install `@adonisjs/drive`, add `config/drive.ts` (one private `fs` disk at `UPLOADS_DIR`, `serveFiles: false`) and its provider in `adonisrc.ts`. Replace direct file-system reads and writes of uploads with `drive.use()` (`moveFromFs`, `getStream`, `delete`) as in `app/controllers/files_controller.ts`; the stored keys stay the same, so no data moves.\n2. PWA with no service worker: `/manifest.webmanifest` (`SeoController.manifest`), the icons in `public/icons/` (use the project's own mark), and the manifest, theme-color and icon tags in `resources/views/inertia_layout.edge`. Do not add a service worker or any caching.\n\nPublish from the copy after typecheck, lint and tests pass, then record version 2."
+    },
+    {
+      "version": 3,
+      "notes": "Account settings, safer headers, accessibility, sample data and agent setup. Read the template's AGENTS.md (\"Who you work for\", \"Look things up\", \"Security\", \"Accessibility\", \"Database and deploys\").\n\n1. `/dashboard/settings` (`app/controllers/settings_controller.ts`, `inertia/pages/dashboard/settings.vue`, the validators at the end of `app/validators/user.ts`, its routes and the Settings tab in `inertia/layouts/app.vue`): name, email (current password, confirmed again), password (current password), data export as JSON with every table that has a `user_id` in this project, account deletion that also deletes the user's files. No API or MCP door for these.\n2. `app/middleware/security_headers_middleware.ts` in `start/kernel.ts` (server middleware). Keep any Permissions-Policy feature this project already uses (e.g. `camera=(self)`).\n3. `E_BAD_CSRF_TOKEN` in `resources/lang/*/errors.json`.\n4. Admin users list paged (`?page=`).\n5. `inertia/components/skip_link.vue` in every layout with `<main id=\"main\" tabindex=\"-1\">`, and the focus and reduced-motion rules in `inertia/css/app.css`.\n6. `database/seeders/main_seeder.ts` adapted to this project's own data.\n7. `.mcp.json`, `opencode.json`, `CLAUDE.md` (`@AGENTS.md`) and the two new AGENTS.md sections.\n8. `tests/functional/settings.spec.ts`; run `node ace test` in the copy.\n\nPublish from the copy after typecheck, lint and tests pass, then record version 3."
     }
   ]
 }

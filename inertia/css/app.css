@@ -95,6 +95,26 @@
   body {
     @apply bg-background text-foreground min-h-dvh antialiased;
   }
+  /*
+   * A visible ring for keyboard users on anything focusable that has no focus style of its
+   * own. `:where` keeps it weaker than any component's own `focus-visible:` classes.
+   */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Respect "reduce motion": no page transitions or long animations. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
   /* Inputs at 16px on phones so Safari never zooms in. */
   input,
   textarea,

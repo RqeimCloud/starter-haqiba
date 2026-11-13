@@ -1,0 +1,143 @@
+import Note from '#models/note'
+import User from '#models/user'
+import Upload from '#models/upload'
+import db from '@adonisjs/lucid/services/db'
+import drive from '@adonisjs/drive/services/main'
+import type { HttpContext } from '@adonisjs/core/http'
+import { mailConfigured } from '#services/mail'
+import { recordActivity } from '#services/activity'
+import { sendAccountLink } from '#services/account_links'
+import {
+  confirmPasswordValidator,
+  emailChangeValidator,
+  passwordChangeValidator,
+  profileValidator,
+} from '#validators/user'
+
+/**
+ * The owner's own account. These stay in the signed-in dashboard on purpose and have no
+ * /api/v1 or /mcp door: a leaked token must never change the password or delete the account.
+ */
+export default class SettingsController {
+  async index({ inertia, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    return inertia.render('dashboard/settings', {
+      profile: { fullName: user.fullName, email: user.email },
+    })
+  }
+
+  async profile({ request, response, auth, session, i18n }: HttpContext) {
+    const { fullName } = await request.validateUsing(profileValidator)
+    const user = auth.getUserOrFail()
+    user.fullName = fullName
+    await user.save()
+    session.flash('success', i18n.t('app.settings.saved'))
+    return response.redirect().back()
+  }
+
+  async password(ctx: HttpContext) {
+    const { currentPassword, password } = await ctx.request.validateUsing(passwordChangeValidator)
+    const user = ctx.auth.getUserOrFail()
+    if (!(await user.verifyPassword(currentPassword))) return this.wrongPassword(ctx)
+    // Every reset link dies with the old password (it is bound to it).
+    user.password = password
+    await user.save()
+    ctx.session.regenerate()
+    await recordActivity({ userId: user.id, door: 'web', action: 'change_password' })
+    ctx.session.flash('success', ctx.i18n.t('app.auth.passwordChanged'))
+    return ctx.response.redirect().back()
+  }
+
+  /** The new address is used at once and must be confirmed again; old links stop working. */
+  async email(ctx: HttpContext) {
+    const { email, currentPassword } = await ctx.request.validateUsing(emailChangeValidator)
+    const user = ctx.auth.getUserOrFail()
+    if (!(await user.verifyPassword(currentPassword))) return this.wrongPassword(ctx)
+    user.email = email
+    user.emailVerifiedAt = null
+    await user.save()
+    if (mailConfigured()) await sendAccountLink(user, 'verify', ctx.i18n)
+    await recordActivity({ userId: user.id, door: 'web', action: 'change_email' })
+    ctx.session.flash('success', ctx.i18n.t('app.settings.emailChanged'))
+    return ctx.response.redirect().back()
+  }
+
+  /**
+   * Everything the app holds about the owner, as one JSON file (the right of access in data
+   * protection laws, Saudi PDPL included). Add every new table that has a `user_id` here.
+   * File contents are not inside: each one downloads from the files page.
+   */
+  async export({ auth, response }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const [notes, uploads, tokens, activity] = await Promise.all([
+      Note.query().where('userId', user.id).orderBy('id'),
+      Upload.query().where('userId', user.id).orderBy('id'),
+      User.accessTokens.all(user),
+      db
+        .from('activity_logs')
+        .where('user_id', user.id)
+        .orderBy('id')
+        .select('door', 'action', 'subject', 'created_at'),
+    ])
+    await recordActivity({ userId: user.id, door: 'web', action: 'export_account' })
+    response.header('Content-Type', 'application/json; charset=utf-8')
+    response.header('Content-Disposition', 'attachment; filename="account-export.json"')
+    response.header('Cache-Control', 'private, no-store')
+    return JSON.stringify(
+      {
+        exportedAt: new Date().toISOString(),
+        account: {
+          email: user.email,
+          fullName: user.fullName,
+          emailVerifiedAt: user.emailVerifiedAt?.toISO() ?? null,
+          createdAt: user.createdAt.toISO(),
+        },
+        notes: notes.map((note) => ({ body: note.body, createdAt: note.createdAt.toISO() })),
+        files: uploads.map((file) => ({
+          name: file.name,
+          mime: file.mime,
+          size: file.size,
+          createdAt: file.createdAt.toISO(),
+        })),
+        accessTokens: tokens.map((token) => ({
+          name: token.name,
+          createdAt: token.createdAt.toISOString(),
+          lastUsedAt: token.lastUsedAt?.toISOString() ?? null,
+        })),
+        activity,
+      },
+      null,
+      2
+    )
+  }
+
+  /**
+   * Deletes the account for good: its rows go with it (ON DELETE CASCADE), its files from the
+   * disk, and the activity log keeps the entries without a name.
+   */
+  async destroy(ctx: HttpContext) {
+    const { currentPassword } = await ctx.request.validateUsing(confirmPasswordValidator)
+    const user = ctx.auth.getUserOrFail()
+    if (!(await user.verifyPassword(currentPassword))) return this.wrongPassword(ctx)
+    const keys = await Upload.query().where('userId', user.id).select('storedName')
+    await recordActivity({ userId: user.id, door: 'web', action: 'delete_account' })
+    await ctx.auth.use('web').logout()
+    await user.delete()
+    // After the rows: a file left behind is only disk space, a row without its file a 404.
+    await Promise.all(
+      keys.map((file) =>
+        drive
+          .use()
+          .delete(file.storedName)
+          .catch(() => {})
+      )
+    )
+    ctx.session.flash('success', ctx.i18n.t('app.settings.deleted'))
+    return ctx.response.redirect().toRoute('home')
+  }
+
+  private wrongPassword({ session, i18n, response }: HttpContext) {
+    session.flash('inputErrorsBag', { currentPassword: i18n.t('app.settings.wrongPassword') })
+    return response.redirect().back()
+  }
+}

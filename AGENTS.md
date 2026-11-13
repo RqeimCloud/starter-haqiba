@@ -5,6 +5,38 @@ database live in this repository and ship together in one deploy. Use the stack 
 it was chosen because it is fast, safe, and well known to models, so stay inside it for the best
 and safest results. Do not add a second framework, UI kit, router, state library, or HTTP client.
 
+## Who you work for
+
+The owner of this app is usually not a programmer. They describe what they want in their own
+words and judge the result by using it. So:
+
+- **Answer in the owner's language** (Arabic if they write Arabic), in plain words: what changed
+  for them and how to try it, not file names, commands or framework terms. Keep code details for
+  when they ask.
+- **Show, don't tell.** After a change, give the link to the page to try (the copy's preview)
+  and the exact steps ("open Settings, change your name, press Save"). Never say it works
+  without having seen it work: run the checks below, and open the page when you can.
+- **One question at a time, with a recommendation.** Ask only what you cannot decide from this
+  file or the code, and offer a default ("I suggest X; shall I?"). Do not hand them choices of
+  libraries or architecture.
+- **Ask before anything that cannot be undone or that real people will see:** publishing to
+  production, deleting data, sending email or WhatsApp to anyone other than the owner, changing
+  prices or legal text. Say what will happen in one sentence first.
+- **Finish the whole feature**: both languages, phone and desktop, dark mode, empty and error
+  states, and a test. Half a feature is a support request later.
+- If something fails, say what the owner will notice and what you are doing about it; read
+  `/admin/errors` (or `list_errors`) before guessing.
+
+## Look things up, do not guess
+
+The libraries here are newer than most models' training (AdonisJS 7, Inertia 3, Tailwind 4,
+TypeScript 6, Vite 8). Before using an API you are not sure of, read its current docs with the
+**Context7** MCP server, which this repository configures for local agents (`.mcp.json` for
+Claude Code and others, `opencode.json` for OpenCode): resolve the library, then ask for the
+exact topic and version. When docs and this file disagree, this file wins for how this app is
+built; the docs win for what an API is called. Read the code already here first: most patterns
+(a page, a form, an operation, a job, a test) have an example to copy.
+
 ## The stack (required)
 
 | Layer       | Use                                                  | Where                                              |
@@ -72,12 +104,25 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   number and string, and name operations `verb_noun`. A model can only call what is listed, with
   exactly those fields, so it cannot invent an endpoint or a field.
 - Refuse expected cases with `OperationError('not_found' | 'conflict')`; let anything else throw.
+- **The account itself has no API or MCP door, on purpose.** Changing the password or email,
+  exporting the data and deleting the account live only in `/dashboard/settings`
+  (`app/controllers/settings_controller.ts`) and ask for the current password again: a leaked
+  token must never take over or delete an account.
 - Access tokens are made only in `/dashboard/tokens` (shown once, stored as a hash) and work only
   as `Authorization: Bearer app_…` on `/api/v1` and `/mcp`. The `api` guard never reads the
   session cookie, which is why those two prefixes are exempt from CSRF. Never add a route that
   mints tokens.
 - `GET /api/v1/openapi.json` is the API's OpenAPI 3.1 document, generated from the same
   operations (`app/operations/openapi.ts`). Never write a path or schema in it by hand.
+
+## Accessibility
+
+- Every layout starts with a "Skip to content" link (`inertia/components/skip_link.vue`) to
+  `<main id="main">`; a new layout keeps both.
+- Keyboard focus is always visible: shadcn-vue components have their own ring, and `app.css`
+  gives one to any other link or button. Never remove an outline without a replacement.
+- Every input has a `<Label>` (use `FormField`), every icon-only button an `aria-label`, and the
+  current tab `aria-current="page"`. "Reduce motion" turns transitions and animations off.
 
 ## Arabic and English, RTL and LTR
 
@@ -99,6 +144,13 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   layout's inline script carries `nonce="{{ cspNonce }}"`. Never add `'unsafe-eval'`, `*`, or
   an inline script without the nonce. To load from another origin, add that exact origin to the
   one directive that needs it. A blocked resource shows up in `/admin/errors` (source `csp`).
+- Headers shield does not send are set in `app/middleware/security_headers_middleware.ts`:
+  `Referrer-Policy`, `Permissions-Policy` (camera, microphone, location and payments are off;
+  turn one on for this origin only, e.g. `camera=(self)`, when a feature needs it) and
+  `Cross-Origin-Opener-Policy`.
+- An expired page (a form sent after its CSRF token or session ran out) answers with the toast
+  "This page expired" and returns to the same page (shield's own handling, text in
+  `resources/lang/*/errors.json`), never an error screen.
 - Validate every input on the server with VineJS; the browser is never trusted.
 - Authorization lives in the server: scope every query to `auth.user` (see `notes.ts`).
 - Sign-in and sign-up are throttled per visitor address; `/api/v1` and `/mcp` are throttled
@@ -186,6 +238,13 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   They run at start, before the app takes visitors; a failed one fails the deploy and the running
   version stays. `database/schema.ts` is regenerated by `migration:run` in development.
 - `GET /health` answers 200 only when the database answers. Keep it cheap.
+- **Sample data:** `node ace db:seed` (`database/seeders/main_seeder.ts`) creates the admin (the
+  first email in `ADMIN_EMAILS`) and `user@example.com`, both with the password `password`, and
+  a few notes. It runs in development only and is safe to run twice. Extend it with every new
+  feature so a fresh machine shows something real.
+- **Personal data:** a new table with a `user_id` references `users` with `ON DELETE CASCADE`
+  (so deleting the account removes it) and is added to `SettingsController.export`, so the
+  owner's "Download my data" stays complete.
 - Files that must persist go on a named volume in `compose.yaml`; anything else is gone at the
   next deploy.
 

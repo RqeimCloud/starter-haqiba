@@ -62,6 +62,13 @@ router
     router.get('files/:id', [controllers.Files, 'show'])
     router.delete('files/:id', [controllers.Files, 'destroy'])
     router.post('verify-email', [controllers.EmailVerification, 'store']).use(authThrottle)
+    router.get('settings', [controllers.Settings, 'index'])
+    router.post('settings/profile', [controllers.Settings, 'profile'])
+    // The password is checked again on each of these, so they share the sign-in throttle.
+    router.post('settings/password', [controllers.Settings, 'password']).use(authThrottle)
+    router.post('settings/email', [controllers.Settings, 'email']).use(authThrottle)
+    router.get('settings/export', [controllers.Settings, 'export'])
+    router.delete('settings', [controllers.Settings, 'destroy']).use(authThrottle)
   })
   .prefix('/dashboard')
   .use(middleware.auth())
