@@ -22,6 +22,7 @@ export type ScannedRoutes = {
     'api.list_notes': { paramsTuple?: []; params?: {} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.delete_note': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'openapi': { paramsTuple?: []; params?: {} }
     'mcp': { paramsTuple?: []; params?: {} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
@@ -34,6 +35,7 @@ export type ScannedRoutes = {
     'tokens.index': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
     'api.list_notes': { paramsTuple?: []; params?: {} }
+    'openapi': { paramsTuple?: []; params?: {} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -44,6 +46,7 @@ export type ScannedRoutes = {
     'dashboard': { paramsTuple?: []; params?: {} }
     'tokens.index': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
+    'openapi': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'locale.update': { paramsTuple: [ParamValue]; params: {'locale': ParamValue} }

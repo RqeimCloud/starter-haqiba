@@ -71,6 +71,8 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   as `Authorization: Bearer app_…` on `/api/v1` and `/mcp`. The `api` guard never reads the
   session cookie, which is why those two prefixes are exempt from CSRF. Never add a route that
   mints tokens.
+- `GET /api/v1/openapi.json` is the API's OpenAPI 3.1 document, generated from the same
+  operations (`app/operations/openapi.ts`). Never write a path or schema in it by hand.
 
 ## Arabic and English, RTL and LTR
 
@@ -90,8 +92,9 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
 
 - Validate every input on the server with VineJS; the browser is never trusted.
 - Authorization lives in the server: scope every query to `auth.user` (see `notes.ts`).
-- Sign-in and sign-up are throttled per IP; `/api/v1` and `/mcp` are throttled before the token
-  is read (`start/limiter.ts`). Keep new public forms behind a throttle.
+- Sign-in and sign-up are throttled per visitor address; `/api/v1` and `/mcp` are throttled
+  before the token is read (`start/limiter.ts`). Keep new public forms behind a throttle, and
+  take the address from `clientIp` there, never from `X-Forwarded-For`.
 - Secrets never go in the repository or in `compose.yaml`: add them as the project's variables in
   Rqeim and declare them in `start/env.ts`. Never log or render a secret or a token.
 - `/admin` is open to `ADMIN_EMAILS` (a project variable, comma-separated) and answers 404 to
@@ -156,7 +159,20 @@ In `app`'s environment add `GOWA_URL: http://gowa:3000` and
   `gowa:3000`, scan the QR, then remove the address.
 - Test with the owner's own number, never a customer's.
 
+## Tests
+
+Japa, in `tests/unit` (no database) and `tests/functional` (HTTP, Inertia, `/api/v1`, `/mcp`).
+`node ace test` runs them against `<DB_DATABASE>_test` on the same server: it is created and
+migrated on the first run, and each functional test runs in a transaction that is rolled back, so
+the app's data is never touched. Run them in a copy, never in production.
+
+- A new operation gets a functional test through `/api/v1`; the unit suite already checks its
+  name, path, field descriptions and its place in the OpenAPI document.
+- Every query scoped to the user gets a test that another user's id answers `not_found`.
+- Use `.withCsrfToken()` for forms, `.loginAs(user)` for signed-in pages, `.withInertia()` with
+  `assertInertiaComponent` for pages, and `.bearerToken()` for the API.
+
 ## Checks before you push
 
-`npm run typecheck`, `npm run lint` and `npm run format`. A push to the default branch deploys
-production.
+`npm run typecheck`, `npm run lint`, `npm run format`, and `node ace test` in a copy. A push to the
+default branch deploys production.

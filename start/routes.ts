@@ -11,6 +11,7 @@
 import { middleware } from '#start/kernel'
 import { operations } from '#operations/index'
 import { runRest } from '#operations/rest'
+import { openApiDocument } from '#operations/openapi'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 import { apiThrottle, authThrottle } from '#start/limiter'
@@ -63,6 +64,9 @@ router
   .prefix('/api/v1')
   .as('api')
   .use([apiThrottle, middleware.auth({ guards: ['api'] })])
+
+/** The /api/v1 contract, generated from the same operations. Public: it holds no data. */
+router.get('/api/v1/openapi.json', () => openApiDocument()).as('openapi')
 
 router
   .post('/mcp', [controllers.Mcp, 'handle'])

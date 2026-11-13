@@ -11,6 +11,8 @@
 */
 
 process.env.NODE_ENV = 'test'
+// The session API client keeps sessions in memory, whatever the machine's own setting is.
+process.env.SESSION_DRIVER = 'memory'
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core/ignitor'

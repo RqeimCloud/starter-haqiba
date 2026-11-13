@@ -116,6 +116,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"notes"],[1,"id"]],
     types: placeholder as Registry['api.delete_note']['types'],
   },
+  'openapi': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/openapi.json',
+    tokens: [[0,"api"],[0,"v1"],[0,"openapi.json"]],
+    types: placeholder as Registry['openapi']['types'],
+  },
   'mcp': {
     methods: ["POST"],
     pattern: '/mcp',

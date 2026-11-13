@@ -12,7 +12,8 @@ const dbConfig = defineConfig({
         port: env.get('DB_PORT'),
         user: env.get('DB_USER'),
         password: env.get('DB_PASSWORD'),
-        database: env.get('DB_DATABASE'),
+        // Tests use their own database next to the app's, so they never touch its data.
+        database: app.inTest ? `${env.get('DB_DATABASE')}_test` : env.get('DB_DATABASE'),
       },
       migrations: {
         naturalSort: true,

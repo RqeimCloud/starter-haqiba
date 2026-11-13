@@ -31,6 +31,7 @@ export interface ApiDefinition {
     createNote: typeof routes['api.create_note']
     deleteNote: typeof routes['api.delete_note']
   }
+  openapi: typeof routes['openapi']
   mcp: typeof routes['mcp'] & {
     notAllowed: typeof routes['mcp.not_allowed']
   }
