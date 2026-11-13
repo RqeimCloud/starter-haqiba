@@ -137,7 +137,7 @@
   },
   "admin": {
     "title": "Admin",
-    "lead": "Open to the emails in ADMIN_EMAILS only.",
+    "lead": "Owners are the emails in ADMIN_EMAILS; everyone else gets a role here.",
     "users": "Users",
     "email": "Email",
     "name": "Name",
@@ -173,14 +173,28 @@
     "stack": "Stack trace",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {last}"
+    "page": "Page {page} of {last}",
+    "role": "Role",
+    "roles": {
+      "admin": "Admin",
+      "support": "Support",
+      "member": "Member"
+    },
+    "owner": "Owner",
+    "roleChanged": "Role changed.",
+    "search": "Search",
+    "searchPlaceholder": "Email or name",
+    "noUsers": "No users match.",
+    "reference": "Code",
+    "findReference": "Find by code"
   },
   "errors": {
     "notFoundTitle": "Page not found",
     "notFoundBody": "The link may have changed or the page was removed.",
     "serverTitle": "Something went wrong",
     "serverBody": "The error was logged. Try again in a moment.",
-    "back": "Back to home"
+    "back": "Back to home",
+    "reference": "If you contact support, give them this code:"
   },
   "meta": {
     "title": "Your app",
@@ -209,7 +223,10 @@
     "deleted": "File deleted.",
     "empty": "No files yet.",
     "download": "Download",
-    "delete": "Delete"
+    "delete": "Delete",
+    "storage": "Storage",
+    "used": "{used} of {quota}",
+    "full": "Your storage is full. Delete some files first."
   },
   "legal": {
     "updated": "Last updated: {date}",

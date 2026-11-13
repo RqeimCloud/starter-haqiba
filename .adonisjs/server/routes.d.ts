@@ -45,12 +45,15 @@ export type ScannedRoutes = {
     'admin.errors': { paramsTuple?: []; params?: {} }
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.activity': { paramsTuple?: []; params?: {} }
+    'admin.role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.list_notes': { paramsTuple?: []; params?: {} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.delete_note': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.list_errors': { paramsTuple?: []; params?: {} }
     'api.resolve_error': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.list_activity': { paramsTuple?: []; params?: {} }
+    'api.list_users': { paramsTuple?: []; params?: {} }
+    'api.set_user_role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'openapi': { paramsTuple?: []; params?: {} }
     'mcp': { paramsTuple?: []; params?: {} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
@@ -80,6 +83,7 @@ export type ScannedRoutes = {
     'api.list_notes': { paramsTuple?: []; params?: {} }
     'api.list_errors': { paramsTuple?: []; params?: {} }
     'api.list_activity': { paramsTuple?: []; params?: {} }
+    'api.list_users': { paramsTuple?: []; params?: {} }
     'openapi': { paramsTuple?: []; params?: {} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
@@ -124,8 +128,10 @@ export type ScannedRoutes = {
     'settings.password': { paramsTuple?: []; params?: {} }
     'settings.email': { paramsTuple?: []; params?: {} }
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.resolve_error': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api.set_user_role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'mcp': { paramsTuple?: []; params?: {} }
   }
   DELETE: {

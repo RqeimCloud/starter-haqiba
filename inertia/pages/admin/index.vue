@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, router, usePage } from '@inertiajs/vue3'
+import { Form, Link } from '@adonisjs/inertia/vue'
+import { Search } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import AdminTabs from '~/components/admin_tabs.vue'
-import { Link } from '@adonisjs/inertia/vue'
 import { Badge } from '~/components/ui/badge'
-import { buttonVariants } from '~/components/ui/button'
-import { urlFor } from '~/client'
+import { Button, buttonVariants } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
+import { Input } from '~/components/ui/input'
 import {
   Table,
   TableBody,
@@ -15,22 +17,40 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui/table'
+import { urlFor } from '~/client'
 import { useI18n } from '~/lib/i18n'
 
-defineProps<{
+const props = defineProps<{
   total: number
   page: number
   lastPage: number
+  search: string
+  roles: string[]
   users: {
     id: number
     email: string
     fullName: string | null
+    role: string
+    owner: boolean
     verified: boolean
     createdAt: string | null
   }[]
 }>()
 
+const inertiaPage = usePage()
 const { t, date } = useI18n()
+const canManage = computed(() => inertiaPage.props.user?.permissions.includes('users.manage') ?? false)
+
+/** The list's own address with the search kept, so paging stays inside the results. */
+const pageUrl = (number: number) => {
+  const query = new URLSearchParams({ page: String(number) })
+  if (props.search) query.set('search', props.search)
+  return `${urlFor('admin')}?${query}`
+}
+const submitSearch = (event: Event) => {
+  const search = String(new FormData(event.target as HTMLFormElement).get('search') ?? '')
+  router.get(urlFor('admin'), search ? { search } : {}, { preserveState: true })
+}
 </script>
 
 <template>
@@ -43,13 +63,31 @@ const { t, date } = useI18n()
     </div>
     <p class="text-muted-foreground mt-1">{{ t('admin.lead') }}</p>
 
-    <Card class="mt-6 py-0">
+    <form role="search" class="mt-6 flex gap-2" @submit.prevent="submitSearch">
+      <Input
+        name="search"
+        type="search"
+        :default-value="search"
+        :placeholder="t('admin.searchPlaceholder')"
+        :aria-label="t('admin.search')"
+        class="h-10 max-w-sm"
+      />
+      <Button type="submit" variant="outline" class="h-10"
+        ><Search />{{ t('admin.search') }}</Button
+      >
+    </form>
+
+    <Card class="mt-4 py-0">
       <CardContent class="px-0">
-        <Table>
+        <p v-if="users.length === 0" class="text-muted-foreground p-6 text-center">
+          {{ t('admin.noUsers') }}
+        </p>
+        <Table v-else>
           <TableHeader>
             <TableRow>
               <TableHead class="ps-6">{{ t('admin.email') }}</TableHead>
               <TableHead>{{ t('admin.name') }}</TableHead>
+              <TableHead>{{ t('admin.role') }}</TableHead>
               <TableHead class="pe-6">{{ t('admin.joined') }}</TableHead>
             </TableRow>
           </TableHeader>
@@ -62,6 +100,34 @@ const { t, date } = useI18n()
                 }}</Badge>
               </TableCell>
               <TableCell>{{ user.fullName ?? '—' }}</TableCell>
+              <TableCell>
+                <!-- Owners (ADMIN_EMAILS) and your own account keep their role. -->
+                <Form
+                  v-if="canManage && !user.owner && user.id !== inertiaPage.props.user?.id"
+                  route="admin.role"
+                  :params="{ id: user.id }"
+                  v-slot="{ processing, submit }"
+                >
+                  <select
+                    name="role"
+                    :value="user.role"
+                    :disabled="processing"
+                    :aria-label="t('admin.role')"
+                    class="border-input bg-background h-8 rounded-md border px-2 text-sm"
+                    @change="submit()"
+                  >
+                    <option v-for="role in roles" :key="role" :value="role">
+                      {{ t(`admin.roles.${role}`) }}
+                    </option>
+                  </select>
+                </Form>
+                <span v-else>
+                  {{ t(`admin.roles.${user.role}`) }}
+                  <Badge v-if="user.owner" variant="secondary" class="ms-1">{{
+                    t('admin.owner')
+                  }}</Badge>
+                </span>
+              </TableCell>
               <TableCell class="text-muted-foreground pe-6">{{ date(user.createdAt) }}</TableCell>
             </TableRow>
           </TableBody>
@@ -76,7 +142,7 @@ const { t, date } = useI18n()
     >
       <Link
         v-if="page > 1"
-        :href="`${urlFor('admin')}?page=${page - 1}`"
+        :href="pageUrl(page - 1)"
         :class="buttonVariants({ variant: 'outline', size: 'sm' })"
         >{{ t('admin.previous') }}</Link
       >
@@ -86,7 +152,7 @@ const { t, date } = useI18n()
       }}</span>
       <Link
         v-if="page < lastPage"
-        :href="`${urlFor('admin')}?page=${page + 1}`"
+        :href="pageUrl(page + 1)"
         :class="buttonVariants({ variant: 'outline', size: 'sm' })"
         >{{ t('admin.next') }}</Link
       >

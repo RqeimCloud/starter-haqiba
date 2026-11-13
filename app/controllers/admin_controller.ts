@@ -1,33 +1,45 @@
-import User from '#models/user'
+import { roleNames } from '#services/roles'
 import type { HttpContext } from '@adonisjs/core/http'
 import { perform } from '#operations/operation'
-import { listActivity, listErrors, resolveError } from '#operations/admin'
+import { listActivity, listErrors, listUsers, resolveError, setUserRole } from '#operations/admin'
 
 /** The admin pages run the same operations an admin's agent calls through MCP. */
 export default class AdminController {
-  async index({ inertia, request }: HttpContext) {
-    const page = Math.max(1, Number.parseInt(String(request.qs().page ?? '1'), 10) || 1)
-    const users = await User.query().orderBy('id', 'desc').paginate(page, 50)
-    return inertia.render('admin/index', {
-      total: users.total,
-      page: users.currentPage,
-      lastPage: users.lastPage,
-      users: users.all().map((user) => ({
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        verified: user.emailVerifiedAt !== null,
-        createdAt: user.createdAt.toISO(),
-      })),
+  async index({ inertia, auth, request }: HttpContext) {
+    const input = await listUsers.input.validate({
+      search: request.qs().search || undefined,
+      page: Number(request.qs().page) || undefined,
     })
+    const user = auth.getUserOrFail()
+    return inertia.render('admin/index', {
+      ...(await perform(listUsers, user, input, 'web')),
+      search: input.search ?? '',
+      roles: roleNames,
+    })
+  }
+
+  async role({ params, request, auth, response, session, i18n }: HttpContext) {
+    const input = await setUserRole.input.validate({ ...request.only(['role']), id: params.id })
+    await perform(setUserRole, auth.getUserOrFail(), input, 'web')
+    session.flash('success', i18n.t('app.admin.roleChanged'))
+    return response.redirect().back()
   }
 
   async errors({ inertia, auth, request }: HttpContext) {
     const status = request.qs().status === 'resolved' ? 'resolved' : 'open'
+    const { reference } = await listErrors.input.validate({
+      reference: request.qs().reference || undefined,
+    })
     return inertia.render('admin/errors', {
       status,
+      reference: reference ?? '',
       // Not `errors`: that prop name belongs to Inertia's validation errors.
-      entries: await perform(listErrors, auth.getUserOrFail(), { status, limit: 100 }, 'web'),
+      entries: await perform(
+        listErrors,
+        auth.getUserOrFail(),
+        { status, reference, limit: 100 },
+        'web'
+      ),
     })
   }
 

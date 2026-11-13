@@ -35,7 +35,7 @@ const items = computed<Item[]>(() => [
   { label: t('nav.files'), route: 'files.index', icon: FolderOpen },
   { label: t('nav.tokens'), route: 'tokens.index', icon: KeyRound },
   { label: t('nav.settings'), route: 'settings.index', icon: Settings },
-  ...(page.props.user?.isAdmin
+  ...(page.props.user?.permissions.includes('admin.access')
     ? [{ label: t('nav.admin'), route: 'admin' as const, icon: Shield }]
     : []),
 ])

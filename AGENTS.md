@@ -68,12 +68,12 @@ Server libraries are `dependencies`.
 
 ## Areas and prefixes
 
-| Prefix       | Who                                  | Layout                     |
-| ------------ | ------------------------------------ | -------------------------- |
-| `/`          | everyone (landing, public pages)     | `inertia/layouts/site.vue` |
-| `/auth`      | guests (sign in, sign up, reset)     | `inertia/layouts/auth.vue` |
-| `/dashboard` | signed-in users                      | `inertia/layouts/app.vue`  |
-| `/admin`     | emails listed in `ADMIN_EMAILS` only | `inertia/layouts/app.vue`  |
+| Prefix       | Who                              | Layout                     |
+| ------------ | -------------------------------- | -------------------------- |
+| `/`          | everyone (landing, public pages) | `inertia/layouts/site.vue` |
+| `/auth`      | guests (sign in, sign up, reset) | `inertia/layouts/auth.vue` |
+| `/dashboard` | signed-in users                  | `inertia/layouts/app.vue`  |
+| `/admin`     | roles with `admin.access`        | `inertia/layouts/app.vue`  |
 
 New pages go under one of these prefixes, with the matching middleware group in `start/routes.ts`.
 Moving **between** areas animates with the View Transitions API (`defaults.visitOptions` in
@@ -96,10 +96,10 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   `app/operations/index.ts` and it is routed at `/api/v1` and listed as an MCP tool in the same
   change.
 - Every door runs it through `perform(op, user, input, door)`, never `op.run` directly: that is
-  where the admin check and the activity log live. The dashboard passes `'web'`.
-- `admin: true` makes an operation exist only for `ADMIN_EMAILS`: it is missing from everyone
-  else's MCP tools and answers 404 at `/api/v1`. Admin operations are the one place a query is
-  not scoped to the user (`app/operations/admin.ts`).
+  where the permission check and the activity log live. The dashboard passes `'web'`.
+- `permission: '<name>'` makes an operation exist only for roles that have it: it is missing
+  from everyone else's MCP tools and answers 404 at `/api/v1`. Admin operations are the one
+  place a query is not scoped to the user (`app/operations/admin.ts`).
 - Schemas are the contract: describe every field with `.meta({ description })`, bound every
   number and string, and name operations `verb_noun`. A model can only call what is listed, with
   exactly those fields, so it cannot invent an endpoint or a field.
@@ -158,8 +158,22 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   take the address from `clientIp` there, never from `X-Forwarded-For`.
 - Secrets never go in the repository or in `compose.yaml`: add them as the project's variables in
   Rqeim and declare them in `start/env.ts`. Never log or render a secret or a token.
-- `/admin` is open to `ADMIN_EMAILS` (a project variable, comma-separated) and answers 404 to
-  everyone else.
+
+## Roles and permissions
+
+- Each user has one role (`users.role`); what a role may do is code, in
+  `app/services/roles.ts`: a list of permissions and, for each role, the ones it has. The
+  template ships `admin` (everything), `support` (the admin area without changing roles) and
+  `member` (nothing extra).
+- **Check permissions, never role names:** `user.can('errors.manage')` on the server,
+  `middleware.can({ permission })` on a route group, `permission:` on an operation, and
+  `page.props.user.permissions.includes(...)` in a page to hide what the user cannot do (the
+  server still checks every request). A new kind of access is a new permission granted to the
+  roles that need it; a new role is one line in that file.
+- The emails in `ADMIN_EMAILS` (a project variable, comma-separated) are owners: always
+  `admin`, and nobody can change their role, so the app never loses its last admin. Everyone
+  else gets a role from `/admin` (or `set_user_role`); no one changes their own.
+- Whatever a user lacks answers 404, not 403, so it does not reveal that it exists.
 
 ## Errors and the fix loop
 
@@ -174,8 +188,10 @@ Every error lands in one table, `error_logs`, one row per distinct error with a 
 | `job`    | a job that ran out of attempts                                            |
 | `csp`    | a resource the Content-Security-Policy blocked                            |
 
-Admins read them at `/admin/errors`; an agent holding an admin's token reads them with the
-`list_errors` tool. The loop: read the open errors, reproduce and fix the cause in a copy,
+Admins read them at `/admin/errors`; an agent holding a token with `errors.manage` reads them
+with the `list_errors` tool. A 500 shows the visitor a short code (the start of the error's
+fingerprint, also sent as `X-Error-Reference` to API and MCP callers); when the owner quotes it,
+`list_errors` with `reference` finds that exact error, resolved or not. The loop: read the open errors, reproduce and fix the cause in a copy,
 publish, then `resolve_error`. An error that happens again reopens by itself, so a fix that did
 not hold cannot hide. `warning` rows are callers that asked wrongly: when an agent keeps sending
 the same wrong input, the fix is usually a clearer `description` or schema.
@@ -215,7 +231,9 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   reaches the browser only through a route that checks its owner. `/dashboard/files` shows the
   pattern: validate size and extension, store under a random key, keep the visitor's name only
   in the database, scope every query to the user, and stream it as a download
-  (`Content-Disposition: attachment`, `no-store`), never inline.
+  (`Content-Disposition: attachment`, `no-store`), never inline. Each user may store
+  `UPLOAD_QUOTA_MB` (default 100) in all, so one account cannot fill the disk; the page shows
+  how much is used.
 
 ## Search engines and legal pages
 
@@ -223,6 +241,8 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   page to `publicPaths` there when you add one under `/`.
 - `description` and Open Graph tags are rendered on the server in
   `resources/views/inertia_layout.edge` from `app.meta.*`, so link previews work without JS.
+  The preview image is `public/og-image.png` (1200×630): replace it with the owner's logo and
+  name before launch.
 - **Installable app (PWA) with no service worker, on purpose.** `/manifest.webmanifest`
   (`SeoController.manifest`, in the visitor's language) and the icons in `public/icons/` are all
   it takes to install. Do not add a service worker or `vite-plugin-pwa`: a cache would serve an
@@ -238,9 +258,9 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   They run at start, before the app takes visitors; a failed one fails the deploy and the running
   version stays. `database/schema.ts` is regenerated by `migration:run` in development.
 - `GET /health` answers 200 only when the database answers. Keep it cheap.
-- **Sample data:** `node ace db:seed` (`database/seeders/main_seeder.ts`) creates the admin (the
-  first email in `ADMIN_EMAILS`) and `user@example.com`, both with the password `password`, and
-  a few notes. It runs in development only and is safe to run twice. Extend it with every new
+- **Sample data:** `node ace db:seed` (`database/seeders/main_seeder.ts`) creates the owner (the
+  first email in `ADMIN_EMAILS`), `support@example.com` (role `support`) and `user@example.com`,
+  all with the password `password`, and a few notes. It runs in development only and is safe to run twice. Extend it with every new
   feature so a fresh machine shows something real.
 - **Personal data:** a new table with a `user_id` references `users` with `ON DELETE CASCADE`
   (so deleting the account removes it) and is added to `SettingsController.export`, so the

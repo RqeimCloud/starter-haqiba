@@ -496,10 +496,10 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#operations/admin').listUsers)['input']>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'admin.errors': {
@@ -509,10 +509,10 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#operations/admin').listErrors)['input']>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['errors']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['errors']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['errors']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['errors']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['errors']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'admin.resolve': {
@@ -539,6 +539,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['activity']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['activity']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['activity']>>>
+    }
+  }
+  'admin.role': {
+    methods: ["POST"]
+    pattern: '/admin/users/:id/role'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#operations/admin').setUserRole)['input']>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#operations/admin').setUserRole)['input']>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'api.list_notes': {
@@ -613,6 +626,32 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.list_users': {
+    methods: ["GET"]
+    pattern: '/api/v1/users'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.set_user_role': {
+    methods: ["POST"]
+    pattern: '/api/v1/users/:id/role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
       query: {}
       response: unknown
       errorResponse: unknown

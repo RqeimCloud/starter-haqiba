@@ -1,6 +1,6 @@
 import type { Operation } from '#operations/operation'
 import { createNote, deleteNote, listNotes } from '#operations/notes'
-import { listActivity, listErrors, resolveError } from '#operations/admin'
+import { listActivity, listErrors, listUsers, resolveError, setUserRole } from '#operations/admin'
 
 /**
  * Every action reachable with a bearer token. Add an operation here and it appears at
@@ -13,4 +13,6 @@ export const operations: Operation<any, unknown>[] = [
   listErrors,
   resolveError,
   listActivity,
+  listUsers,
+  setUserRole,
 ]

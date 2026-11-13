@@ -50,6 +50,8 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   // Uploaded files: a directory on the `uploads` volume
   UPLOADS_DIR: Env.schema.string.optional(),
+  /** How much each user may store in Files, in MB. Default 100. */
+  UPLOAD_QUOTA_MB: Env.schema.number.optional(),
 
   // WhatsApp through gowa on the internal network (optional; see AGENTS.md)
   GOWA_URL: Env.schema.string.optional({ format: 'url', tld: false }),

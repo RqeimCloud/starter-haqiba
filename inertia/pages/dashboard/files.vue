@@ -11,6 +11,8 @@ import { urlFor } from '~/client'
 import { useI18n } from '~/lib/i18n'
 
 defineProps<{
+  used: number
+  quota: number
   files: { id: number; name: string; size: number; createdAt: string | null }[]
 }>()
 
@@ -29,6 +31,26 @@ const size = (bytes: number) =>
     <Head :title="t('files.title')" />
     <h1 class="text-2xl font-semibold tracking-tight">{{ t('files.title') }}</h1>
     <p class="text-muted-foreground mt-1 max-w-prose">{{ t('files.lead') }}</p>
+
+    <div class="mt-4 grid max-w-sm gap-1.5">
+      <div class="text-muted-foreground flex justify-between text-xs">
+        <span>{{ t('files.storage') }}</span>
+        <span>{{ t('files.used', { used: size(used), quota: size(quota) }) }}</span>
+      </div>
+      <div
+        class="bg-muted h-1.5 overflow-hidden rounded-full"
+        role="progressbar"
+        :aria-label="t('files.storage')"
+        :aria-valuenow="Math.round((used / quota) * 100)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          :class="['h-full rounded-full', used / quota > 0.9 ? 'bg-destructive' : 'bg-primary']"
+          :style="{ inlineSize: `${Math.min(100, (used / quota) * 100)}%` }"
+        />
+      </div>
+    </div>
 
     <Form
       v-slot="{ processing, errors, progress }"

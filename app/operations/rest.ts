@@ -14,7 +14,7 @@ export async function runRest(ctx: HttpContext, op: Operation<any>) {
   response.header('Vary', 'Authorization')
 
   try {
-    // An admin operation does not exist for anyone else, not even as a validation error.
+    // An operation the user lacks the permission for does not exist for them, not even as a validation error.
     if (!allowed(op, auth.getUserOrFail()))
       throw new OperationError('not_found', 'No such operation.')
     const input = await op.input.validate({ ...request.qs(), ...request.body(), ...params })

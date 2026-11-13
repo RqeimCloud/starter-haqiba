@@ -10,6 +10,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
  *
  * - The admin is the first email in ADMIN_EMAILS (admin@example.com if it is empty), so /admin
  *   opens for it.
+ * - support@example.com has the `support` role (the admin area without changing roles).
  * - user@example.com is a plain account with a few notes.
  */
 export default class MainSeeder extends BaseSeeder {
@@ -21,6 +22,15 @@ export default class MainSeeder extends BaseSeeder {
     await User.updateOrCreate(
       { email: adminEmail },
       { fullName: 'Admin', password: 'password', emailVerifiedAt: DateTime.now() }
+    )
+    await User.updateOrCreate(
+      { email: 'support@example.com' },
+      {
+        fullName: 'Support',
+        password: 'password',
+        role: 'support',
+        emailVerifiedAt: DateTime.now(),
+      }
     )
     const user = await User.updateOrCreate(
       { email: 'user@example.com' },

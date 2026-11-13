@@ -96,6 +96,7 @@ export class UserSchema extends BaseModel {
     'fullName',
     'id',
     'password',
+    'role',
     'updatedAt',
   ] as const
   $columns = UserSchema.$columns
@@ -111,6 +112,8 @@ export class UserSchema extends BaseModel {
   declare id: number
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare role: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

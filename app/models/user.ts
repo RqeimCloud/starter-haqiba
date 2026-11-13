@@ -4,6 +4,7 @@ import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
+import { type Permission, type Role, roleOf, roles } from '#services/roles'
 
 const admins = new Set(
   (env.get('ADMIN_EMAILS') ?? '')
@@ -16,9 +17,23 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   /** Bearer tokens for /api/v1 and /mcp, stored as hashes in auth_access_tokens. */
   static accessTokens = DbAccessTokensProvider.forModel(User, { prefix: 'app_' })
 
-  /** /admin is open to the emails in ADMIN_EMAILS only; there is no role column to forge. */
-  get isAdmin() {
+  /** The emails in ADMIN_EMAILS: always admins, and their role cannot be changed. */
+  get isOwner() {
     return admins.has(this.email.toLowerCase())
+  }
+
+  /** The role in effect: `admin` for owners, else the stored one (`member` if unknown). */
+  get effectiveRole(): Role {
+    return this.isOwner ? 'admin' : roleOf(this.role)
+  }
+
+  get permissions(): readonly Permission[] {
+    return roles[this.effectiveRole]
+  }
+
+  /** The one check the app makes: routes, operations and pages all ask this. */
+  can(permission: Permission) {
+    return this.permissions.includes(permission)
   }
 
   get emailVerified() {

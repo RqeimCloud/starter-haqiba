@@ -79,9 +79,11 @@ router
     router.get('errors', [controllers.Admin, 'errors'])
     router.post('errors/:id/resolve', [controllers.Admin, 'resolve'])
     router.get('activity', [controllers.Admin, 'activity'])
+    router.post('users/:id/role', [controllers.Admin, 'role'])
   })
   .prefix('/admin')
-  .use([middleware.auth(), middleware.admin()])
+  // Each page's operation checks its own permission too (errors, activity, roles).
+  .use([middleware.auth(), middleware.can({ permission: 'admin.access' })])
 
 /**
  * Bearer-token doors. The IP throttle runs before the token is read; the `api` guard never

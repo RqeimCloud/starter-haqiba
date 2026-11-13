@@ -1,4 +1,5 @@
 import type User from '#models/user'
+import type { Permission } from '#services/roles'
 import { type Door, recordActivity } from '#services/activity'
 import type { VineValidator } from '@vinejs/vine'
 import type { Infer, SchemaTypes } from '@vinejs/vine/types'
@@ -23,8 +24,11 @@ export interface Operation<Schema extends SchemaTypes = SchemaTypes, Output = un
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   /** Under /api/v1. Route params (`:id`) are merged into the input. */
   path: string
-  /** Only for the emails in ADMIN_EMAILS: hidden from everyone else's tools, 404 at /api/v1. */
-  admin?: boolean
+  /**
+   * Only for users whose role has this permission (`app/services/roles.ts`): hidden from
+   * everyone else's MCP tools, and 404 at /api/v1.
+   */
+  permission?: Permission
   input: VineValidator<Schema, Record<string, any> | undefined>
   run(user: User, input: Infer<Schema>): Promise<Output>
 }
@@ -45,10 +49,11 @@ function subjectOf(...values: unknown[]) {
 }
 
 /** Whether `user` may see and call `op` at all. */
-export const allowed = (op: Operation<any, unknown>, user: User) => !op.admin || user.isAdmin
+export const allowed = (op: Operation<any, unknown>, user: User) =>
+  !op.permission || user.can(op.permission)
 
 /**
- * Runs an operation for one of the three doors. Every door goes through here, so the admin
+ * Runs an operation for one of the three doors. Every door goes through here, so the permission
  * check and the activity log cannot be skipped by calling `run` from a new place.
  */
 export async function perform<Schema extends SchemaTypes, Output>(

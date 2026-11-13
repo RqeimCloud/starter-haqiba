@@ -4,8 +4,8 @@ A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue 
 Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page with
 privacy and terms pages, sign-in with password reset and email confirmation at `/auth`, a
 dashboard with files and account settings (email, password, data export, deletion) at
-`/dashboard`, an admin area at `/admin` with the error and activity
-logs, a job queue on PostgreSQL, files through Drive, an installable web app (no service
+`/dashboard`, an admin area at `/admin` with roles and permissions, users, and the error and
+activity logs, a job queue on PostgreSQL, files through Drive, an installable web app (no service
 worker, so nothing is cached), a strict Content-Security-Policy, and bearer-token access at
 `/api/v1` and `/mcp`.
 

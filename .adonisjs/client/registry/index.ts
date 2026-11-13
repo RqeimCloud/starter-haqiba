@@ -254,6 +254,12 @@ const routes = {
     tokens: [[0,"admin"],[0,"activity"]],
     types: placeholder as Registry['admin.activity']['types'],
   },
+  'admin.role': {
+    methods: ["POST"],
+    pattern: '/admin/users/:id/role',
+    tokens: [[0,"admin"],[0,"users"],[1,"id"],[0,"role"]],
+    types: placeholder as Registry['admin.role']['types'],
+  },
   'api.list_notes': {
     methods: ["GET"],
     pattern: '/api/v1/notes',
@@ -289,6 +295,18 @@ const routes = {
     pattern: '/api/v1/activity',
     tokens: [[0,"api"],[0,"v1"],[0,"activity"]],
     types: placeholder as Registry['api.list_activity']['types'],
+  },
+  'api.list_users': {
+    methods: ["GET"],
+    pattern: '/api/v1/users',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
+    types: placeholder as Registry['api.list_users']['types'],
+  },
+  'api.set_user_role': {
+    methods: ["POST"],
+    pattern: '/api/v1/users/:id/role',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"role"]],
+    types: placeholder as Registry['api.set_user_role']['types'],
   },
   'openapi': {
     methods: ["GET","HEAD"],

@@ -137,7 +137,7 @@
   },
   "admin": {
     "title": "الإدارة",
-    "lead": "تُفتح لبريدات ADMIN_EMAILS وحدها.",
+    "lead": "المالكون هم البُرد في ADMIN_EMAILS، وغيرهم يأخذ دوره من هنا.",
     "users": "المستخدمون",
     "email": "البريد",
     "name": "الاسم",
@@ -173,14 +173,28 @@
     "stack": "تفاصيل الخطأ",
     "previous": "السابق",
     "next": "التالي",
-    "page": "صفحة {page} من {last}"
+    "page": "صفحة {page} من {last}",
+    "role": "الدور",
+    "roles": {
+      "admin": "مدير",
+      "support": "دعم",
+      "member": "عضو"
+    },
+    "owner": "مالك",
+    "roleChanged": "تغيّر الدور.",
+    "search": "بحث",
+    "searchPlaceholder": "البريد أو الاسم",
+    "noUsers": "لا مستخدمين مطابقين.",
+    "reference": "الرمز",
+    "findReference": "ابحث بالرمز"
   },
   "errors": {
     "notFoundTitle": "الصفحة غير موجودة",
     "notFoundBody": "ربما تغيّر الرابط أو حُذفت الصفحة.",
     "serverTitle": "حدث خطأ",
     "serverBody": "سُجّل الخطأ. حاول مجددًا بعد قليل.",
-    "back": "العودة للرئيسية"
+    "back": "العودة للرئيسية",
+    "reference": "إن تواصلت مع الدعم فأعطهم هذا الرمز:"
   },
   "meta": {
     "title": "تطبيقك",
@@ -209,7 +223,10 @@
     "deleted": "حُذف الملف.",
     "empty": "لا ملفات بعد.",
     "download": "تنزيل",
-    "delete": "حذف"
+    "delete": "حذف",
+    "storage": "المساحة",
+    "used": "{used} من {quota}",
+    "full": "امتلأت مساحتك. احذف بعض الملفات أولًا."
   },
   "legal": {
     "updated": "آخر تحديث: {date}",

@@ -62,6 +62,7 @@ export interface ApiDefinition {
     errors: typeof routes['admin.errors']
     resolve: typeof routes['admin.resolve']
     activity: typeof routes['admin.activity']
+    role: typeof routes['admin.role']
   }
   api: {
     listNotes: typeof routes['api.list_notes']
@@ -70,6 +71,8 @@ export interface ApiDefinition {
     listErrors: typeof routes['api.list_errors']
     resolveError: typeof routes['api.resolve_error']
     listActivity: typeof routes['api.list_activity']
+    listUsers: typeof routes['api.list_users']
+    setUserRole: typeof routes['api.set_user_role']
   }
   openapi: typeof routes['openapi']
   mcp: typeof routes['mcp'] & {

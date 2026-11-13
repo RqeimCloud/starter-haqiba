@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import env from '#start/env'
 import Upload from '#models/upload'
 import drive from '@adonisjs/drive/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -11,13 +12,25 @@ const attachment = (name: string) => {
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`
 }
 
+/**
+ * What one user may store: without a cap, one account could fill the disk and stop uploads for
+ * everyone. Set UPLOAD_QUOTA_MB to change it.
+ */
+const quotaBytes = () => (env.get('UPLOAD_QUOTA_MB') ?? 100) * 1024 * 1024
+
+const usedBy = async (userId: number) => {
+  const row = await Upload.query().where('userId', userId).sum('size as total').first()
+  return Number(row?.$extras.total ?? 0)
+}
+
 /** A user's own files. Every query is scoped to the signed-in user. */
 export default class FilesController {
   async index({ inertia, auth }: HttpContext) {
-    const files = await Upload.query()
-      .where('userId', auth.getUserOrFail().id)
-      .orderBy('id', 'desc')
+    const userId = auth.getUserOrFail().id
+    const files = await Upload.query().where('userId', userId).orderBy('id', 'desc')
     return inertia.render('dashboard/files', {
+      used: await usedBy(userId),
+      quota: quotaBytes(),
       files: files.map((file) => ({
         id: file.id,
         name: file.name,
@@ -30,6 +43,10 @@ export default class FilesController {
   async store({ request, response, auth, session, i18n }: HttpContext) {
     const { file } = await request.validateUsing(uploadValidator)
     const user = auth.getUserOrFail()
+    if ((await usedBy(user.id)) + file.size > quotaBytes()) {
+      session.flash('inputErrorsBag', { file: i18n.t('app.files.full') })
+      return response.redirect().back()
+    }
     // The key is ours; the visitor's name is only shown back, never used as a path.
     const storedName = `${randomUUID()}.${file.extname}`
     // `drive.use()`, not `file.moveToDisk()`: that macro's types do not reach core 7's file type.

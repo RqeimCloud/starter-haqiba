@@ -36,11 +36,18 @@ export function redact(value: string) {
 const normalize = (value: string) => value.replace(/-[\w]{8,}\.js/g, '.js').replace(/\d+/g, '#')
 
 /**
- * Stores an error once per fingerprint and counts repeats. A repeat of a resolved error opens
- * it again, so a fix that did not hold shows up instead of hiding. Never throws: logging an
- * error must not become the next error.
+ * The short code a visitor reads off the error page ("A7F3C201"): the start of the error's
+ * fingerprint, so the same error always has the same code and `list_errors` finds it.
  */
-export async function recordError(entry: ErrorEntry) {
+export const referenceOf = (fingerprint: string) => fingerprint.slice(0, 8).toUpperCase()
+
+/**
+ * Stores an error once per fingerprint and counts repeats. A repeat of a resolved error opens
+ * it again, so a fix that did not hold shows up instead of hiding. Returns the error's
+ * reference, or null if it could not be stored. Never throws: logging an error must not become
+ * the next error.
+ */
+export async function recordError(entry: ErrorEntry): Promise<string | null> {
   try {
     const level = entry.level ?? 'error'
     const message = cap(redact(entry.message.trim() || 'Unknown error'), 500)
@@ -64,7 +71,9 @@ export async function recordError(entry: ErrorEntry) {
          user_id = EXCLUDED.user_id`,
       [fingerprint, entry.source, level, message, stack, url, entry.userId ?? null]
     )
+    return referenceOf(fingerprint)
   } catch (error) {
     logger.warn({ err: error }, 'could not record an error')
+    return null
   }
 }

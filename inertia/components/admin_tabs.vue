@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import { urlFor } from '~/client'
@@ -7,12 +8,16 @@ import { cn } from '~/lib/utils'
 
 const page = usePage()
 const { t } = useI18n()
-const tabs = [
-  { route: 'admin', key: 'users' },
-  { route: 'admin.errors', key: 'errors' },
-  { route: 'admin.activity', key: 'activity' },
+/** Each tab shows only to a role with its permission; the server checks it again. */
+const all = [
+  { route: 'admin', key: 'users', permission: 'admin.access' },
+  { route: 'admin.errors', key: 'errors', permission: 'errors.manage' },
+  { route: 'admin.activity', key: 'activity', permission: 'activity.view' },
 ] as const
-const active = (route: (typeof tabs)[number]['route']) => page.url.split('?')[0] === urlFor(route)
+const tabs = computed(() =>
+  all.filter((tab) => page.props.user?.permissions.includes(tab.permission))
+)
+const active = (route: (typeof all)[number]['route']) => page.url.split('?')[0] === urlFor(route)
 </script>
 
 <template>

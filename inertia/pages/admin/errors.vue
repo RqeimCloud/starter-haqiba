@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 import { Form, Link } from '@adonisjs/inertia/vue'
-import { Check } from '@lucide/vue'
+import { Check, Search } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import AdminTabs from '~/components/admin_tabs.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
+import { Input } from '~/components/ui/input'
 import { urlFor } from '~/client'
 import { useI18n } from '~/lib/i18n'
 import { cn } from '~/lib/utils'
 
 defineProps<{
   status: 'open' | 'resolved'
+  reference: string
   entries: {
     id: number
+    reference: string
     source: string
     level: string
     message: string
@@ -27,6 +30,12 @@ defineProps<{
 }>()
 
 const { t, date } = useI18n()
+
+/** A code a visitor quoted from the error page finds its error, resolved or not. */
+const findReference = (event: Event) => {
+  const reference = String(new FormData(event.target as HTMLFormElement).get('reference') ?? '')
+  router.get(urlFor('admin.errors'), reference ? { reference } : {})
+}
 </script>
 
 <template>
@@ -37,7 +46,21 @@ const { t, date } = useI18n()
     <p class="text-muted-foreground mt-1 max-w-prose">{{ t('admin.errorsLead') }}</p>
     <p class="text-muted-foreground mt-1 max-w-prose text-sm">{{ t('admin.agentHint') }}</p>
 
-    <div class="mt-6 flex gap-2">
+    <form role="search" class="mt-6 flex gap-2" @submit.prevent="findReference">
+      <Input
+        name="reference"
+        dir="ltr"
+        :default-value="reference"
+        placeholder="A7F3C201"
+        :aria-label="t('admin.findReference')"
+        class="h-10 max-w-48 font-mono uppercase"
+      />
+      <Button type="submit" variant="outline" class="h-10"
+        ><Search />{{ t('admin.findReference') }}</Button
+      >
+    </form>
+
+    <div class="mt-4 flex gap-2">
       <Link
         v-for="tab in ['open', 'resolved'] as const"
         :key="tab"
@@ -62,6 +85,12 @@ const { t, date } = useI18n()
           <li v-for="error in entries" :key="error.id" class="grid gap-2 px-4 py-4 sm:px-6">
             <div class="flex flex-wrap items-center gap-2">
               <Badge variant="outline" dir="ltr">{{ error.source }}</Badge>
+              <code
+                dir="ltr"
+                class="text-muted-foreground font-mono text-xs"
+                :title="t('admin.reference')"
+                >{{ error.reference }}</code
+              >
               <Badge v-if="error.level === 'warning'" variant="secondary">{{
                 t('admin.warning')
               }}</Badge>

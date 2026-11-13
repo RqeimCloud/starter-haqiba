@@ -10,7 +10,7 @@
   "appPort": 3333,
   "compose": true,
   "healthPath": "/health",
-  "version": 3,
+  "version": 4,
   "upgrades": [
     {
       "version": 1,
@@ -23,6 +23,10 @@
     {
       "version": 3,
       "notes": "Account settings, safer headers, accessibility, sample data and agent setup. Read the template's AGENTS.md (\"Who you work for\", \"Look things up\", \"Security\", \"Accessibility\", \"Database and deploys\").\n\n1. `/dashboard/settings` (`app/controllers/settings_controller.ts`, `inertia/pages/dashboard/settings.vue`, the validators at the end of `app/validators/user.ts`, its routes and the Settings tab in `inertia/layouts/app.vue`): name, email (current password, confirmed again), password (current password), data export as JSON with every table that has a `user_id` in this project, account deletion that also deletes the user's files. No API or MCP door for these.\n2. `app/middleware/security_headers_middleware.ts` in `start/kernel.ts` (server middleware). Keep any Permissions-Policy feature this project already uses (e.g. `camera=(self)`).\n3. `E_BAD_CSRF_TOKEN` in `resources/lang/*/errors.json`.\n4. Admin users list paged (`?page=`).\n5. `inertia/components/skip_link.vue` in every layout with `<main id=\"main\" tabindex=\"-1\">`, and the focus and reduced-motion rules in `inertia/css/app.css`.\n6. `database/seeders/main_seeder.ts` adapted to this project's own data.\n7. `.mcp.json`, `opencode.json`, `CLAUDE.md` (`@AGENTS.md`) and the two new AGENTS.md sections.\n8. `tests/functional/settings.spec.ts`; run `node ace test` in the copy.\n\nPublish from the copy after typecheck, lint and tests pass, then record version 3."
+    },
+    {
+      "version": 4,
+      "notes": "Roles and permissions, error references, a storage quota and a link preview image. Read the template's AGENTS.md (\"Roles and permissions\", \"Errors and the fix loop\", \"Jobs, email and files\", \"Search engines and legal pages\").\n\n1. Roles: migration `users.role` (default `member`), `app/services/roles.ts`, `isOwner`/`effectiveRole`/`permissions`/`can()` on `User`, `role` and `permissions` in the user transformer, `can_middleware.ts` replacing `admin_middleware.ts`, and `permission:` replacing `admin: true` on every operation. If this project already has its own roles or an admin flag, map them onto `roles.ts` instead of keeping both. Operations `list_users` (search, page) and `set_user_role`, the role column and search on `/admin`, and tabs shown by permission.\n2. Error references: `recordError` returns the reference, `report()` keeps it for the 500 page and sends `X-Error-Reference`, `list_errors` takes and returns `reference`, the 500 page shows it and `/admin/errors` finds it.\n3. `UPLOAD_QUOTA_MB` (default 100) checked before storing, and the usage bar on the files page.\n4. `public/og-image.png` (use the project's own logo and name), `start/view.ts` (`appUrl`) in `adonisrc.ts` preloads, and the og:image tags in the layout.\n5. `tests/functional/roles.spec.ts`; run `node ace test` in the copy.\n\nMigrations are additive only. Publish from the copy after typecheck, lint and tests pass, then record version 4."
     }
   ]
 }
