@@ -1,6 +1,7 @@
 import './css/app.css'
 import { client } from '~/client'
 import { directionOf, type Locale } from '~/lib/i18n'
+import { installErrorReporter } from '~/lib/error_reporter'
 import { createInertiaApp, router } from '@inertiajs/vue3'
 import { TuyauProvider } from '@adonisjs/inertia/vue'
 import { createApp, type DefineComponent, h } from 'vue'
@@ -17,9 +18,11 @@ createInertiaApp({
       import.meta.glob<DefineComponent>('./pages/**/*.vue')
     ),
   setup({ el, App, props, plugin }) {
-    createApp({ render: () => h(TuyauProvider, { client }, { default: () => h(App, props) }) })
-      .use(plugin)
-      .mount(el)
+    const app = createApp({
+      render: () => h(TuyauProvider, { client }, { default: () => h(App, props) }),
+    })
+    installErrorReporter(app)
+    app.use(plugin).mount(el)
   },
   defaults: {
     /**

@@ -1,8 +1,10 @@
 import { errors } from '@vinejs/vine'
 import type User from '#models/user'
 import logger from '@adonisjs/core/services/logger'
+import { fieldsOf } from '#operations/rest'
+import { recordError } from '#services/error_log'
 import { operations } from '#operations/index'
-import { OperationError } from '#operations/operation'
+import { allowed, OperationError, perform } from '#operations/operation'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import {
   CallToolRequestSchema,
@@ -29,8 +31,10 @@ export function createMcpServer(user: User) {
     }
   )
 
+  const visible = operations.filter((op) => allowed(op, user))
+
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: operations.map((op) => ({
+    tools: visible.map((op) => ({
       name: op.name,
       description: op.description,
       inputSchema: op.input.toJSONSchema() as { type: 'object' },
@@ -43,8 +47,14 @@ export function createMcpServer(user: User) {
   }))
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const op = operations.find((candidate) => candidate.name === request.params.name)
+    const op = visible.find((candidate) => candidate.name === request.params.name)
     if (!op) {
+      await recordError({
+        source: 'mcp',
+        level: 'warning',
+        message: `unknown tool ${request.params.name.slice(0, 60)}`,
+        userId: user.id,
+      })
       return text(
         { error: { code: 'unknown_tool', message: 'No such tool. Call tools/list.' } },
         true
@@ -52,15 +62,28 @@ export function createMcpServer(user: User) {
     }
     try {
       const input = await op.input.validate(request.params.arguments ?? {})
-      return text({ data: await op.run(user, input) })
+      return text({ data: await perform(op, user, input, 'mcp') })
     } catch (error) {
       if (error instanceof errors.E_VALIDATION_ERROR) {
+        await recordError({
+          source: 'mcp',
+          level: 'warning',
+          message: `invalid input for ${op.name}: ${fieldsOf(error)}`,
+          userId: user.id,
+        })
         return text({ error: { code: 'invalid', fields: error.messages } }, true)
       }
       if (error instanceof OperationError) {
         return text({ error: { code: error.code, message: error.message } }, true)
       }
       logger.error({ err: error, tool: op.name }, 'mcp tool failed')
+      const failure = error instanceof Error ? error : new Error(String(error))
+      await recordError({
+        source: 'mcp',
+        message: `${op.name}: ${failure.message}`,
+        stack: failure.stack,
+        userId: user.id,
+      })
       return text({ error: { code: 'server_error', message: 'Unexpected error.' } }, true)
     }
   })

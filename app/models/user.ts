@@ -21,6 +21,10 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
     return admins.has(this.email.toLowerCase())
   }
 
+  get emailVerified() {
+    return this.emailVerifiedAt !== null
+  }
+
   get initials() {
     const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
     if (first && last) return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()

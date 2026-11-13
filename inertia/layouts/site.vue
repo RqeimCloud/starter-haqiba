@@ -49,7 +49,11 @@ const { t } = useI18n()
         class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 sm:px-6"
       >
         <span>{{ t('landing.footer') }}</span>
-        <span>© {{ new Date().getFullYear() }}</span>
+        <nav class="flex items-center gap-4" :aria-label="t('nav.menu')">
+          <Link route="privacy" class="hover:text-foreground">{{ t('nav.privacy') }}</Link>
+          <Link route="terms" class="hover:text-foreground">{{ t('nav.terms') }}</Link>
+          <span>© {{ new Date().getFullYear() }}</span>
+        </nav>
       </div>
     </footer>
     <FlashToasts />

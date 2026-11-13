@@ -34,6 +34,10 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     app.booting(async () => {
       await import('#start/env')
     })
+    // The job queue runs beside the web server only, never in ace commands or tests.
+    void app.ready(async () => {
+      await import('#start/jobs')
+    })
     app.listen('SIGTERM', () => app.terminate())
     app.listenIf(app.managedByPm2, 'SIGINT', () => app.terminate())
   })

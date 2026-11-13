@@ -9,13 +9,19 @@ type ExtractProps<T> = Omit<
 
 declare module '@adonisjs/inertia/types' {
   export interface InertiaPages {
+    'admin/activity': ExtractProps<(typeof import('../../inertia/pages/admin/activity.vue'))['default']>
+    'admin/errors': ExtractProps<(typeof import('../../inertia/pages/admin/errors.vue'))['default']>
     'admin/index': ExtractProps<(typeof import('../../inertia/pages/admin/index.vue'))['default']>
+    'auth/forgot_password': ExtractProps<(typeof import('../../inertia/pages/auth/forgot_password.vue'))['default']>
     'auth/login': ExtractProps<(typeof import('../../inertia/pages/auth/login.vue'))['default']>
+    'auth/reset_password': ExtractProps<(typeof import('../../inertia/pages/auth/reset_password.vue'))['default']>
     'auth/signup': ExtractProps<(typeof import('../../inertia/pages/auth/signup.vue'))['default']>
+    'dashboard/files': ExtractProps<(typeof import('../../inertia/pages/dashboard/files.vue'))['default']>
     'dashboard/index': ExtractProps<(typeof import('../../inertia/pages/dashboard/index.vue'))['default']>
     'dashboard/tokens': ExtractProps<(typeof import('../../inertia/pages/dashboard/tokens.vue'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.vue'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
     'home': ExtractProps<(typeof import('../../inertia/pages/home.vue'))['default']>
+    'legal': ExtractProps<(typeof import('../../inertia/pages/legal.vue'))['default']>
   }
 }

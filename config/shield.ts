@@ -1,97 +1,59 @@
+import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/shield'
+
+/** Vite's dev server talks to the page over a websocket; production has no such thing. */
+const devConnect = app.inProduction ? [] : ['ws:', 'wss:']
 
 const shieldConfig = defineConfig({
   /**
-   * Configure CSP policies for your app. Refer documentation
-   * to learn more.
+   * Content-Security-Policy: only this app's own scripts run. The layout's one inline script
+   * and the Vite tags carry the per-request nonce (`cspNonce`); anything else is blocked and
+   * reported to /csp-report, which lands in the error log.
+   *
+   * To load something from another origin (a font, an analytics script, an embed), add that
+   * exact origin to the one directive that needs it, never `*` or 'unsafe-eval'.
    */
   csp: {
-    /**
-     * Enable the Content-Security-Policy header.
-     */
-    enabled: false,
-
-    /**
-     * Per-resource CSP directives. Turn CSP on once you know every origin the app loads from;
-     * the layout already keeps its one inline script tiny.
-     */
-    directives: {},
-
-    /**
-     * Report violations without blocking resources.
-     */
+    enabled: true,
+    directives: {
+      defaultSrc: [`'self'`],
+      scriptSrc: [`'self'`, '@nonce'],
+      // Vue, motion-v and the UI kit set inline styles; styles cannot run code.
+      styleSrc: [`'self'`, `'unsafe-inline'`],
+      imgSrc: [`'self'`, 'data:', 'blob:'],
+      fontSrc: [`'self'`, 'data:'],
+      connectSrc: [`'self'`, ...devConnect],
+      objectSrc: [`'none'`],
+      baseUri: [`'self'`],
+      formAction: [`'self'`],
+      frameAncestors: [`'none'`],
+      reportUri: ['/csp-report'],
+    },
     reportOnly: false,
   },
 
-  /**
-   * Configure CSRF protection options. Refer documentation
-   * to learn more.
-   */
   csrf: {
-    /**
-     * Enable CSRF token verification for state-changing requests.
-     */
     enabled: true,
-
-    /**
-     * Route patterns to exclude from CSRF checks.
-     * Useful for external webhooks or API endpoints.
-     */
+    /** Bearer-token doors never read the session cookie; browsers post CSP reports bare. */
     exceptRoutes: (ctx) => {
       const url = ctx.request.url()
-      return url.startsWith('/api/') || url === '/mcp'
+      return url.startsWith('/api/') || url === '/mcp' || url === '/csp-report'
     },
-
-    /**
-     * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.
-     */
     enableXsrfCookie: true,
-
-    /**
-     * HTTP methods protected by CSRF validation.
-     */
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
   },
 
-  /**
-   * Control how your website should be embedded inside
-   * iframes.
-   */
   xFrame: {
-    /**
-     * Enable the X-Frame-Options header.
-     */
     enabled: true,
-
-    /**
-     * Block all framing attempts. Default value is DENY.
-     */
     action: 'DENY',
   },
 
-  /**
-   * Force browser to always use HTTPS.
-   */
   hsts: {
-    /**
-     * Enable the Strict-Transport-Security header.
-     */
     enabled: true,
-
-    /**
-     * HSTS policy duration remembered by browsers.
-     */
     maxAge: '180 days',
   },
 
-  /**
-   * Disable browsers from sniffing content types and rely only
-   * on the response content-type header.
-   */
   contentTypeSniffing: {
-    /**
-     * Enable X-Content-Type-Options: nosniff.
-     */
     enabled: true,
   },
 })

@@ -39,7 +39,7 @@ Server libraries are `dependencies`.
 | Prefix       | Who                                  | Layout                     |
 | ------------ | ------------------------------------ | -------------------------- |
 | `/`          | everyone (landing, public pages)     | `inertia/layouts/site.vue` |
-| `/auth`      | guests (sign in, sign up)            | `inertia/layouts/auth.vue` |
+| `/auth`      | guests (sign in, sign up, reset)     | `inertia/layouts/auth.vue` |
 | `/dashboard` | signed-in users                      | `inertia/layouts/app.vue`  |
 | `/admin`     | emails listed in `ADMIN_EMAILS` only | `inertia/layouts/app.vue`  |
 
@@ -62,7 +62,12 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
 - Every action a user or an agent can take is one `operation()` in `app/operations/` with a
   VineJS input schema, a `risk` (`read`, `write`, `destructive`) and an `/api/v1` path. Add it to
   `app/operations/index.ts` and it is routed at `/api/v1` and listed as an MCP tool in the same
-  change. The dashboard controller calls the same `run`.
+  change.
+- Every door runs it through `perform(op, user, input, door)`, never `op.run` directly: that is
+  where the admin check and the activity log live. The dashboard passes `'web'`.
+- `admin: true` makes an operation exist only for `ADMIN_EMAILS`: it is missing from everyone
+  else's MCP tools and answers 404 at `/api/v1`. Admin operations are the one place a query is
+  not scoped to the user (`app/operations/admin.ts`).
 - Schemas are the contract: describe every field with `.meta({ description })`, bound every
   number and string, and name operations `verb_noun`. A model can only call what is listed, with
   exactly those fields, so it cannot invent an endpoint or a field.
@@ -90,6 +95,10 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
 
 ## Security
 
+- Content-Security-Policy is on (`config/shield.ts`): only this app's own scripts run, and the
+  layout's inline script carries `nonce="{{ cspNonce }}"`. Never add `'unsafe-eval'`, `*`, or
+  an inline script without the nonce. To load from another origin, add that exact origin to the
+  one directive that needs it. A blocked resource shows up in `/admin/errors` (source `csp`).
 - Validate every input on the server with VineJS; the browser is never trusted.
 - Authorization lives in the server: scope every query to `auth.user` (see `notes.ts`).
 - Sign-in and sign-up are throttled per visitor address; `/api/v1` and `/mcp` are throttled
@@ -99,6 +108,67 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   Rqeim and declare them in `start/env.ts`. Never log or render a secret or a token.
 - `/admin` is open to `ADMIN_EMAILS` (a project variable, comma-separated) and answers 404 to
   everyone else.
+
+## Errors and the fix loop
+
+Every error lands in one table, `error_logs`, one row per distinct error with a count:
+
+| Source   | What                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| `server` | any 500 on a page (`app/exceptions/handler.ts`)                           |
+| `client` | the browser: Vue errors, uncaught errors, failed Inertia visits           |
+| `api`    | a 500 at `/api/v1`, and a `warning` for each input that failed validation |
+| `mcp`    | a tool that threw, and a `warning` for bad input or an unknown tool name  |
+| `job`    | a job that ran out of attempts                                            |
+| `csp`    | a resource the Content-Security-Policy blocked                            |
+
+Admins read them at `/admin/errors`; an agent holding an admin's token reads them with the
+`list_errors` tool. The loop: read the open errors, reproduce and fix the cause in a copy,
+publish, then `resolve_error`. An error that happens again reopens by itself, so a fix that did
+not hold cannot hide. `warning` rows are callers that asked wrongly: when an agent keeps sending
+the same wrong input, the fix is usually a clearer `description` or schema.
+
+- Do not swallow errors to keep the log quiet. An expected refusal is `OperationError`; anything
+  else throws and is recorded.
+- Everything stored passes `redact()` (`app/services/error_log.ts`): no tokens, emails or query
+  strings. Never put user content in an error message.
+- `activity_logs` (`/admin/activity`, `list_activity`) records who did what and through which
+  door: sign-ins, tokens, files and every write operation. Names and ids only.
+- Resolved errors older than 90 days, activity older than 180 days and failed jobs older than 30
+  days are pruned daily by the `prune_logs` job.
+
+## Jobs, email and files
+
+- **Jobs:** anything slow or that must survive a failure (email, WhatsApp, a call to another
+  service) goes through the queue: `dispatch('send_email', payload)` from
+  `app/services/jobs.ts`. Add a job to `app/services/job_list.ts`. It is stored in the `jobs`
+  table first, retried with growing delays (5 attempts), and kept with `failed_at` and
+  `last_error` when it gives up. A job may run twice, so make it safe to repeat. A job with
+  `every` repeats on its own (like `prune_logs`); use that instead of a timer.
+- The queue runs inside the web server (`start/jobs.ts`), so one service is enough. Only when
+  jobs get CPU-heavy, set `JOBS_IN_PROCESS=false` and add a second service running
+  `node ace jobs:work` (see Workers). Several loops on several machines are safe.
+- **Email:** SMTP from the project variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+  `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` (`MAIL_FROM_NAME` optional). Without them the app still
+  runs and the pages say email is not set up (`mailConfigured()`). Send through the
+  `send_email` job, never inside the request.
+- **Password reset and email confirmation** use signed links (`app/services/account_links.ts`),
+  with no token table: a reset link is bound to the current password and dies once it changes;
+  a confirmation link lasts 24 hours. `/auth/forgot-password` answers the same whether the email
+  has an account or not.
+- **Files** live on the `uploads` volume (`UPLOADS_DIR`), which Rqeim keeps across deploys and
+  archives daily. `/dashboard/files` shows the pattern: validate size and extension, store under
+  a random name, keep the visitor's name only in the database, scope every query to the user,
+  and serve with `response.attachment` (always a download, never inline).
+
+## Search engines and legal pages
+
+- `robots.txt` and `sitemap.xml` come from `app/controllers/seo_controller.ts`. Add a public
+  page to `publicPaths` there when you add one under `/`.
+- `description` and Open Graph tags are rendered on the server in
+  `resources/views/inertia_layout.edge` from `app.meta.*`, so link previews work without JS.
+- `/privacy` and `/terms` are template text in `resources/lang/*/app.json` (`legal.*`): replace
+  it with the owner's own before launch.
 
 ## Database and deploys
 
@@ -116,8 +186,9 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   big list) off the main thread with a module worker, which Vite bundles as is:
   `new Worker(new URL('./parse.worker.ts', import.meta.url), { type: 'module' })`. Never fetch
   page data in a worker; data comes from Inertia.
-- **On the server**, keep requests short (a few seconds). Long or retrying work runs in a second
-  compose service built from the same image, with an Ace command (`node ace make:command`):
+- **On the server**, keep requests short (a few seconds) and send long or retrying work through
+  the job queue (above). It runs inside `app`. If jobs ever slow requests, set
+  `JOBS_IN_PROCESS=false` on `app` and add a worker service:
 
   ```yaml
   worker:
@@ -126,8 +197,9 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
     environment: # the same block as app's environment
   ```
 
-  It has no `ports`, so it never takes visitors. For a scheduled task, add `x-rqeim: { schedule:
-  '0 3 * * *' }` to such a service instead of a timer inside the app.
+  It has no `ports`, so it never takes visitors. Each service with `build:` is built separately
+  on every deploy, so a second one doubles the build: do it only when needed. Repeating work is a
+  job with `every`, not a timer and not a second service.
 
 ## WhatsApp: gowa on the internal network
 
@@ -161,7 +233,9 @@ In `app`'s environment add `GOWA_URL: http://gowa:3000` and
 
 ## Tests
 
-Japa, in `tests/unit` (no database) and `tests/functional` (HTTP, Inertia, `/api/v1`, `/mcp`).
+Japa, in `tests/unit` (no database) and `tests/functional` (HTTP, Inertia, `/api/v1`, `/mcp`,
+the logs, accounts, files and jobs). `bin/test.ts` fixes the answers a machine's `.env` could
+change: `admin@example.com` is the one admin, and there is no email and no WhatsApp.
 `node ace test` runs them against `<DB_DATABASE>_test` on the same server: it is created and
 migrated on the first run, and each functional test runs in a transaction that is rolled back, so
 the app's data is never touched. Run them in a copy, never in production.

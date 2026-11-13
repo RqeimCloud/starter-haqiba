@@ -14,11 +14,19 @@ import { runRest } from '#operations/rest'
 import { openApiDocument } from '#operations/openapi'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
-import { apiThrottle, authThrottle } from '#start/limiter'
+import { apiThrottle, authThrottle, reportThrottle } from '#start/limiter'
 
 router.on('/').renderInertia('home', {}).as('home')
+router.on('/privacy').renderInertia('legal', { page: 'privacy' }).as('privacy')
+router.on('/terms').renderInertia('legal', { page: 'terms' }).as('terms')
+router.get('/robots.txt', [controllers.Seo, 'robots']).as('robots')
+router.get('/sitemap.xml', [controllers.Seo, 'sitemap']).as('sitemap')
 router.get('/health', [controllers.Health]).as('health')
 router.post('/locale/:locale', [controllers.Locale, 'update']).as('locale.update')
+
+/** What browsers report about themselves; both land in the error log (/admin/errors). */
+router.post('/client-errors', [controllers.Reports, 'client']).use(reportThrottle)
+router.post('/csp-report', [controllers.Reports, 'csp']).use(reportThrottle)
 
 router
   .group(() => {
@@ -26,11 +34,19 @@ router
     router.post('login', [controllers.Session, 'store']).use(authThrottle)
     router.get('signup', [controllers.NewAccount, 'create'])
     router.post('signup', [controllers.NewAccount, 'store']).use(authThrottle)
+    router.get('forgot-password', [controllers.PasswordReset, 'create'])
+    router.post('forgot-password', [controllers.PasswordReset, 'store']).use(authThrottle)
+    router.get('reset-password/:id', [controllers.PasswordReset, 'edit']).as('password_reset.edit')
+    router.post('reset-password/:id', [controllers.PasswordReset, 'update']).use(authThrottle)
   })
   .prefix('/auth')
   .use(middleware.guest())
 
 router.post('/auth/logout', [controllers.Session, 'destroy']).use(middleware.auth())
+/** Opened from the confirmation email, signed in or not: the signed link is the proof. */
+router
+  .get('/auth/verify-email/:id', [controllers.EmailVerification, 'show'])
+  .as('email_verification.show')
 
 router
   .group(() => {
@@ -40,6 +56,11 @@ router
     router.get('tokens', [controllers.Tokens, 'index'])
     router.post('tokens', [controllers.Tokens, 'store'])
     router.delete('tokens/:id', [controllers.Tokens, 'destroy'])
+    router.get('files', [controllers.Files, 'index'])
+    router.post('files', [controllers.Files, 'store'])
+    router.get('files/:id', [controllers.Files, 'show'])
+    router.delete('files/:id', [controllers.Files, 'destroy'])
+    router.post('verify-email', [controllers.EmailVerification, 'store']).use(authThrottle)
   })
   .prefix('/dashboard')
   .use(middleware.auth())
@@ -47,6 +68,9 @@ router
 router
   .group(() => {
     router.get('/', [controllers.Admin, 'index']).as('admin')
+    router.get('errors', [controllers.Admin, 'errors'])
+    router.post('errors/:id/resolve', [controllers.Admin, 'resolve'])
+    router.get('activity', [controllers.Admin, 'activity'])
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.admin()])

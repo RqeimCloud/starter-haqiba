@@ -3,9 +3,17 @@ import type { routes } from './index.ts'
 
 export interface ApiDefinition {
   home: typeof routes['home']
+  privacy: typeof routes['privacy']
+  terms: typeof routes['terms']
+  robots: typeof routes['robots']
+  sitemap: typeof routes['sitemap']
   health: typeof routes['health']
   locale: {
     update: typeof routes['locale.update']
+  }
+  reports: {
+    client: typeof routes['reports.client']
+    csp: typeof routes['reports.csp']
   }
   session: {
     create: typeof routes['session.create']
@@ -16,6 +24,16 @@ export interface ApiDefinition {
     create: typeof routes['new_account.create']
     store: typeof routes['new_account.store']
   }
+  passwordReset: {
+    create: typeof routes['password_reset.create']
+    store: typeof routes['password_reset.store']
+    edit: typeof routes['password_reset.edit']
+    update: typeof routes['password_reset.update']
+  }
+  emailVerification: {
+    show: typeof routes['email_verification.show']
+    store: typeof routes['email_verification.store']
+  }
   dashboard: typeof routes['dashboard'] & {
     store: typeof routes['dashboard.store']
     destroy: typeof routes['dashboard.destroy']
@@ -25,11 +43,24 @@ export interface ApiDefinition {
     store: typeof routes['tokens.store']
     destroy: typeof routes['tokens.destroy']
   }
-  admin: typeof routes['admin']
+  files: {
+    index: typeof routes['files.index']
+    store: typeof routes['files.store']
+    show: typeof routes['files.show']
+    destroy: typeof routes['files.destroy']
+  }
+  admin: typeof routes['admin'] & {
+    errors: typeof routes['admin.errors']
+    resolve: typeof routes['admin.resolve']
+    activity: typeof routes['admin.activity']
+  }
   api: {
     listNotes: typeof routes['api.list_notes']
     createNote: typeof routes['api.create_note']
     deleteNote: typeof routes['api.delete_note']
+    listErrors: typeof routes['api.list_errors']
+    resolveError: typeof routes['api.resolve_error']
+    listActivity: typeof routes['api.list_activity']
   }
   openapi: typeof routes['openapi']
   mcp: typeof routes['mcp'] & {

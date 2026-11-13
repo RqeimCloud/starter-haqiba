@@ -6,10 +6,15 @@
 export const controllers = {
   Admin: () => import('#controllers/admin_controller'),
   Dashboard: () => import('#controllers/dashboard_controller'),
+  EmailVerification: () => import('#controllers/email_verification_controller'),
+  Files: () => import('#controllers/files_controller'),
   Health: () => import('#controllers/health_controller'),
   Locale: () => import('#controllers/locale_controller'),
   Mcp: () => import('#controllers/mcp_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  PasswordReset: () => import('#controllers/password_reset_controller'),
+  Reports: () => import('#controllers/reports_controller'),
+  Seo: () => import('#controllers/seo_controller'),
   Session: () => import('#controllers/session_controller'),
   Tokens: () => import('#controllers/tokens_controller'),
 }

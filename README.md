@@ -1,8 +1,10 @@
 # AdonisJS with PostgreSQL
 
 A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue (RTL and LTR),
-Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page, sign-in at
-`/auth`, a dashboard at `/dashboard`, an admin area at `/admin`, and bearer-token access at
+Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page with
+privacy and terms pages, sign-in with password reset and email confirmation at `/auth`, a
+dashboard with files at `/dashboard`, an admin area at `/admin` with the error and activity
+logs, a job queue on PostgreSQL, a strict Content-Security-Policy, and bearer-token access at
 `/api/v1` and `/mcp`.
 
 Rqeim builds it from the `Dockerfile` and runs it from `compose.yaml`; `GET /health` is the

@@ -37,6 +37,20 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Rate limiting
   LIMITER_STORE: Env.schema.enum(['memory'] as const),
 
+  // Jobs run inside the web server unless this is false (then: `node ace jobs:work`)
+  JOBS_IN_PROCESS: Env.schema.boolean.optional(),
+
+  // Email over SMTP (optional: without it, password reset and email confirmation say so)
+  SMTP_HOST: Env.schema.string.optional({ format: 'host' }),
+  SMTP_PORT: Env.schema.number.optional(),
+  SMTP_USERNAME: Env.schema.string.optional(),
+  SMTP_PASSWORD: Env.schema.secret.optional(),
+  MAIL_FROM_ADDRESS: Env.schema.string.optional({ format: 'email' }),
+  MAIL_FROM_NAME: Env.schema.string.optional(),
+
+  // Uploaded files: a directory on the `uploads` volume
+  UPLOADS_DIR: Env.schema.string.optional(),
+
   // WhatsApp through gowa on the internal network (optional; see AGENTS.md)
   GOWA_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   GOWA_BASIC_AUTH: Env.schema.secret.optional(),

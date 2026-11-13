@@ -1,4 +1,5 @@
 import app from '@adonisjs/core/services/app'
+import { recordError } from '#services/error_log'
 import { errors as limiterErrors } from '@adonisjs/limiter'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
@@ -24,7 +25,23 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     return super.handle(error, ctx)
   }
 
+  /**
+   * Every failure the visitor did not cause (500 and up) also lands in the error log, so it
+   * shows in /admin/errors and to an admin's agent through `list_errors`. 4xx are not errors.
+   */
   async report(error: unknown, ctx: HttpContext) {
+    const status = (error as { status?: number }).status ?? 500
+    if (status >= 500) {
+      const failure = error instanceof Error ? error : new Error(String(error))
+      const url = ctx.request.url()
+      await recordError({
+        source: url.startsWith('/api/') ? 'api' : url === '/mcp' ? 'mcp' : 'server',
+        message: failure.message,
+        stack: failure.stack,
+        url: `${ctx.request.method()} ${url}`,
+        userId: (ctx as Partial<HttpContext>).auth?.user?.id,
+      })
+    }
     return super.report(error, ctx)
   }
 }

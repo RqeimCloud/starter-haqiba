@@ -18,3 +18,20 @@ export const loginValidator = vine.create({
 export const tokenValidator = vine.create({
   name: vine.string().trim().minLength(1).maxLength(60),
 })
+
+export const forgotPasswordValidator = vine.create({
+  email: email(),
+})
+
+export const resetPasswordValidator = vine.create({
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
+/** What an upload may be: 10 MB at most, and only types a browser will not run as a page. */
+export const uploadValidator = vine.create({
+  file: vine.file({
+    size: '10mb',
+    extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'txt', 'csv', 'docx', 'xlsx', 'zip'],
+  }),
+})

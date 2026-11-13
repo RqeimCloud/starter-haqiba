@@ -1,4 +1,7 @@
 @let(locale = i18n ? i18n.locale : 'ar')
+@let(name = i18n ? i18n.t('app.name') : 'App')
+@let(title = i18n ? i18n.t('app.meta.title') : name)
+@let(description = i18n ? i18n.t('app.meta.description') : '')
 <!DOCTYPE html>
 <html lang="{{ locale }}" dir="{{ locale === 'ar' ? 'rtl' : 'ltr' }}">
   <head>
@@ -7,17 +10,25 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="view-transition" content="same-origin" />
     <title data-inertia>
-      App
+      {{ name }}
     </title>
+    {{-- Rendered on the server, so link previews (WhatsApp, X, search) see them without JS. --}}
+    <meta name="description" content="{{ description }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ name }}" />
+    <meta property="og:title" content="{{ title }}" />
+    <meta property="og:description" content="{{ description }}" />
+    <meta property="og:locale" content="{{ locale === 'ar' ? 'ar_SA' : 'en_US' }}" />
+    <meta name="twitter:card" content="summary" />
     {{-- Apply the saved theme before the first paint, so dark mode never flashes white. --}}
-    <script>
+    <script nonce="{{ cspNonce }}">
       try {
         var mode = localStorage.getItem('vueuse-color-scheme') || 'auto'
         if (mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches))
           document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>
-    @vite(['inertia/app.ts'])
+    @vite(['inertia/app.ts'], { nonce: cspNonce })
     @inertiaHead()
     @stack('dumper')
   </head>

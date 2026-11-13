@@ -13,6 +13,10 @@
 process.env.NODE_ENV = 'test'
 // The session API client keeps sessions in memory, whatever the machine's own setting is.
 process.env.SESSION_DRIVER = 'memory'
+// Known answers whatever the machine's .env says: one admin, no email, no WhatsApp.
+process.env.ADMIN_EMAILS = 'admin@example.com'
+process.env.SMTP_HOST = ''
+process.env.GOWA_URL = ''
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core/ignitor'

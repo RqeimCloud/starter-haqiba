@@ -70,6 +70,7 @@ export function openApiDocument() {
       'operationId': op.name,
       'summary': op.description,
       'x-risk': op.risk,
+      ...(op.admin ? { 'x-admin': true } : {}),
       ...(parameters.length > 0 ? { parameters } : {}),
       ...(body ? { requestBody: body } : {}),
       'responses': {

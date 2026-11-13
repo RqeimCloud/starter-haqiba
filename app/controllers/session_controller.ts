@@ -1,6 +1,7 @@
 import User from '#models/user'
 import { loginValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import { recordActivity } from '#services/activity'
 
 export default class SessionController {
   async create({ inertia }: HttpContext) {
@@ -12,6 +13,7 @@ export default class SessionController {
     const user = await User.verifyCredentials(email, password)
     session.regenerate()
     await auth.use('web').login(user)
+    await recordActivity({ userId: user.id, door: 'web', action: 'sign_in' })
     return response.redirect().toRoute('dashboard')
   }
 

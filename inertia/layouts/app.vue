@@ -2,12 +2,13 @@
 import { computed, type Component } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
-import { KeyRound, LogOut, NotebookPen, Shield } from '@lucide/vue'
+import { Form } from '@adonisjs/inertia/vue'
+import { FolderOpen, KeyRound, LogOut, MailWarning, NotebookPen, Shield } from '@lucide/vue'
 import Brand from '~/components/brand.vue'
 import FlashToasts from '~/components/flash_toasts.vue'
 import LocaleSwitch from '~/components/locale_switch.vue'
 import ThemeToggle from '~/components/theme_toggle.vue'
-import { buttonVariants } from '~/components/ui/button'
+import { Button, buttonVariants } from '~/components/ui/button'
 import { urlFor } from '~/client'
 import { useI18n } from '~/lib/i18n'
 import { cn } from '~/lib/utils'
@@ -15,9 +16,14 @@ import { cn } from '~/lib/utils'
 const page = usePage()
 const { t } = useI18n()
 
-type Item = { label: string; route: 'dashboard' | 'tokens.index' | 'admin'; icon: Component }
+type Item = {
+  label: string
+  route: 'dashboard' | 'files.index' | 'tokens.index' | 'admin'
+  icon: Component
+}
 const items = computed<Item[]>(() => [
   { label: t('nav.notes'), route: 'dashboard', icon: NotebookPen },
+  { label: t('nav.files'), route: 'files.index', icon: FolderOpen },
   { label: t('nav.tokens'), route: 'tokens.index', icon: KeyRound },
   ...(page.props.user?.isAdmin
     ? [{ label: t('nav.admin'), route: 'admin' as const, icon: Shield }]
@@ -25,7 +31,9 @@ const items = computed<Item[]>(() => [
 ])
 
 const path = computed(() => page.url.split('?')[0])
-const isActive = (route: Item['route']) => path.value === urlFor(route)
+/** The admin area has several pages; its tab stays lit on all of them. */
+const isActive = (route: Item['route']) =>
+  route === 'admin' ? path.value.startsWith(urlFor('admin')) : path.value === urlFor(route)
 </script>
 
 <template>
@@ -71,6 +79,19 @@ const isActive = (route: Item['route']) => path.value === urlFor(route)
     </header>
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-28 sm:px-6 md:pb-10">
+      <div
+        v-if="page.props.mailEnabled && page.props.user && !page.props.user.emailVerified"
+        class="bg-muted mb-6 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"
+        role="status"
+      >
+        <MailWarning class="text-muted-foreground size-4 shrink-0" />
+        <span class="flex-1">{{ t('auth.verifyBanner') }}</span>
+        <Form route="email_verification.store" v-slot="{ processing }">
+          <Button type="submit" size="sm" variant="outline" :disabled="processing">{{
+            t('auth.verifyResend')
+          }}</Button>
+        </Form>
+      </div>
       <slot />
     </main>
 

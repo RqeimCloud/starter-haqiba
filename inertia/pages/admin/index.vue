@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
+import AdminTabs from '~/components/admin_tabs.vue'
 import { Badge } from '~/components/ui/badge'
 import { Card, CardContent } from '~/components/ui/card'
 import {
@@ -15,7 +16,13 @@ import { useI18n } from '~/lib/i18n'
 
 defineProps<{
   total: number
-  users: { id: number; email: string; fullName: string | null; createdAt: string | null }[]
+  users: {
+    id: number
+    email: string
+    fullName: string | null
+    verified: boolean
+    createdAt: string | null
+  }[]
 }>()
 
 const { t, date } = useI18n()
@@ -24,6 +31,7 @@ const { t, date } = useI18n()
 <template>
   <AppLayout>
     <Head :title="t('admin.title')" />
+    <AdminTabs />
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h1 class="text-2xl font-semibold tracking-tight">{{ t('admin.users') }}</h1>
       <Badge variant="secondary">{{ t('admin.total', { count: total }) }}</Badge>
@@ -42,7 +50,12 @@ const { t, date } = useI18n()
           </TableHeader>
           <TableBody>
             <TableRow v-for="user in users" :key="user.id">
-              <TableCell class="ps-6" dir="ltr">{{ user.email }}</TableCell>
+              <TableCell class="ps-6">
+                <span dir="ltr">{{ user.email }}</span>
+                <Badge v-if="!user.verified" variant="outline" class="ms-2">{{
+                  t('admin.unverified')
+                }}</Badge>
+              </TableCell>
               <TableCell>{{ user.fullName ?? '—' }}</TableCell>
               <TableCell class="text-muted-foreground pe-6">{{ date(user.createdAt) }}</TableCell>
             </TableRow>

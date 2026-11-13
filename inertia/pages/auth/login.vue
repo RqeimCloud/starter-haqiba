@@ -30,6 +30,11 @@ const { t } = useI18n()
         :label="t('auth.password')"
         :error="errors.password"
       />
+      <Link
+        route="password_reset.create"
+        class="text-muted-foreground -mt-2 justify-self-end text-sm underline-offset-4 hover:underline"
+        >{{ t('auth.forgotLink') }}</Link
+      >
       <Button
         type="submit"
         class="h-12 rounded-[14px]"

@@ -1,6 +1,7 @@
 # One application and its database. Rqeim runs it as is: service names are the addresses
 # (`db:5432`), and every SERVICE_* value is generated once per environment and kept secret.
-# Project variables (set in Rqeim) win over the values here; put real secrets there.
+# Project variables (set in Rqeim) win over the values here; put real secrets there (SMTP_*,
+# MAIL_FROM_ADDRESS, ADMIN_EMAILS, GOWA_*). Queued jobs run inside `app` (start/jobs.ts).
 services:
   app:
     build: .
@@ -21,6 +22,10 @@ services:
       DB_USER: app
       DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
       DB_DATABASE: app
+      UPLOADS_DIR: /app/storage/uploads
+    volumes:
+      # Uploaded files: kept across deploys and archived daily by Rqeim.
+      - uploads:/app/storage/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -42,3 +47,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
