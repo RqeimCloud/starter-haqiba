@@ -1,16 +1,16 @@
 {
   "label": {
-    "ar": "AdonisJS مع PostgreSQL",
-    "en": "AdonisJS with PostgreSQL"
+    "ar": "تطبيق ويب",
+    "en": "Web app"
   },
   "description": {
-    "ar": "تطبيق مونولوث بـAdonisJS وInertia وVue وقاعدة PostgreSQL: صفحة هبوط بالعربية والإنجليزية، ودخول ولوحة وإدارة، وواجهة برمجية وMCP بمفاتيح وصول.",
-    "en": "An AdonisJS monolith with Inertia, Vue and PostgreSQL: a bilingual landing page, sign-in, dashboard and admin, plus an API and MCP with access tokens."
+    "ar": "تطبيق ويب كامل بـAdonisJS وVue وقاعدة PostgreSQL: صفحة هبوط بالعربية والإنجليزية، وتسجيل دخول وحسابات وأدوار، ولوحة وإدارة، ورفع ملفات، وواجهة برمجية وMCP لوكلاء الذكاء الاصطناعي. للمنصات والأنظمة التي تحفظ بيانات.",
+    "en": "A complete web app with AdonisJS, Vue and PostgreSQL: a bilingual landing page, sign-in, accounts and roles, a dashboard and admin, file uploads, and an API and MCP for AI agents. For platforms and systems that keep data."
   },
   "appPort": 3333,
   "compose": true,
   "healthPath": "/health",
-  "version": 5,
+  "version": 6,
   "upgrades": [
     {
       "version": 1,
@@ -31,6 +31,10 @@
     {
       "version": 5,
       "notes": "Sessions you can end, suspended accounts and \"remember me\". Read the template's AGENTS.md (\"Security\", \"Roles and permissions\").\n\n1. Two additive migrations: `remember_me_tokens` (`1800000000010`) and `users.session_version` (integer, default 1) with `users.suspended_at` (nullable) (`1800000000011`).\n2. `app/services/sessions.ts` (`signIn`, `revokeSessions`, `sessionVersionKey`). Replace every `auth.use('web').login()` in the project (sign-in, sign-up, password reset, and any login of its own) with `signIn()`.\n3. `app/middleware/silent_auth_middleware.ts`: a session without the number is stamped, one with an old number or a suspended account is signed out. `app/middleware/auth_middleware.ts`: a suspended account's token answers 401.\n4. Password change and reset call `revokeSessions`; the change keeps the current session (`session.put(sessionVersionKey, ...)`), a reset of a suspended account does not sign in. \"Devices\" card in `/dashboard/settings` posting to `settings/sessions`.\n5. \"Remember me\": `useRememberMeTokens: true` and `rememberMeTokensAge: '30 days'` in `config/auth.ts`, `rememberMeTokens` on `User`, `remember` in `loginValidator`, and the checkbox on the sign-in page.\n6. Suspension: `set_user_suspended` in `app/operations/admin.ts` (needs `users.manage`; owners and yourself refused) with `suspended` in `list_users`, the `admin/users/:id/suspension` route, the Suspend/Restore button and badge in `/admin`, and the refusal in `SessionController.store`. If this project already blocks accounts its own way, map that onto `suspended_at` instead of keeping both.\n7. The new strings in both languages (`auth.remember`, `auth.suspended`, `settings.sessions*`, `settings.signOutOthers`, `settings.signedOutOthers`, `admin.suspend`, `admin.restore`, `admin.suspended*`, `admin.restored`, `admin.actions`), and the new `settings.passwordLead`.\n8. `tests/functional/sessions.spec.ts`; run `node ace test` in the copy.\n\nEvery open session gets its number on its next request, so nobody is signed out by the upgrade itself. Publish from the copy after typecheck, lint and tests pass, then record version 5."
+    },
+    {
+      "version": 6,
+      "notes": "Zero-downtime deploys need a health check on the app service. In `compose.yaml`, under `services.app`, add the template's `healthcheck:` block (a `node -e` fetch of `http://127.0.0.1:3333/health`, interval 10s, timeout 5s, start_period 120s, retries 3) before `depends_on`. If this project has no `/health` route, add the template's `HealthController` and route first; if it listens on another port, use that port. Check the copy builds and its preview answers, then publish with the owner's permission and record version 6."
     }
   ]
 }

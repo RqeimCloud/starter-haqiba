@@ -26,6 +26,20 @@ services:
     volumes:
       # Uploaded files: kept across deploys and archived daily by Rqeim.
       - uploads:/app/storage/uploads
+    # Rqeim Cloud swaps a deploy in only once the new version answers here: no downtime. The
+    # start period covers the migrations that run before the server starts.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3333/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
     depends_on:
       db:
         condition: service_healthy
