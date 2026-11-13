@@ -13,6 +13,7 @@ export const signupValidator = vine.create({
 export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
+  remember: vine.boolean().optional(),
 })
 
 export const tokenValidator = vine.create({

@@ -58,6 +58,23 @@ export class NoteSchema extends BaseModel {
   declare userId: number
 }
 
+export class RememberMeTokenSchema extends BaseModel {
+  static $columns = ['createdAt', 'expiresAt', 'hash', 'id', 'tokenableId', 'updatedAt'] as const
+  $columns = RememberMeTokenSchema.$columns
+  @column.dateTime()
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column()
+  declare hash: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tokenableId: number
+  @column.dateTime()
+  declare updatedAt: DateTime
+}
+
 export class UploadSchema extends BaseModel {
   static $columns = [
     'createdAt',
@@ -97,6 +114,8 @@ export class UserSchema extends BaseModel {
     'id',
     'password',
     'role',
+    'sessionVersion',
+    'suspendedAt',
     'updatedAt',
   ] as const
   $columns = UserSchema.$columns
@@ -114,6 +133,10 @@ export class UserSchema extends BaseModel {
   declare password: string
   @column()
   declare role: string
+  @column()
+  declare sessionVersion: number
+  @column.dateTime()
+  declare suspendedAt: DateTime | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

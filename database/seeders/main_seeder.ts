@@ -12,6 +12,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
  *   opens for it.
  * - support@example.com has the `support` role (the admin area without changing roles).
  * - user@example.com is a plain account with a few notes.
+ * - suspended@example.com is suspended, to see the badge in /admin and the refusal on sign-in.
  */
 export default class MainSeeder extends BaseSeeder {
   static environment = ['development', 'testing']
@@ -30,6 +31,15 @@ export default class MainSeeder extends BaseSeeder {
         password: 'password',
         role: 'support',
         emailVerifiedAt: DateTime.now(),
+      }
+    )
+    await User.updateOrCreate(
+      { email: 'suspended@example.com' },
+      {
+        fullName: 'Suspended User',
+        password: 'password',
+        emailVerifiedAt: DateTime.now(),
+        suspendedAt: DateTime.now(),
       }
     )
     const user = await User.updateOrCreate(

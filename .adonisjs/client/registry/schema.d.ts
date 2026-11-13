@@ -463,6 +463,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['email']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'settings.sessions': {
+    methods: ["POST"]
+    pattern: '/dashboard/settings/sessions'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['sessions']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['sessions']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['sessions']>>>
+    }
+  }
   'settings.export': {
     methods: ["GET","HEAD"]
     pattern: '/dashboard/settings/export'
@@ -552,6 +565,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['role']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'admin.suspension': {
+    methods: ["POST"]
+    pattern: '/admin/users/:id/suspension'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#operations/admin').setUserSuspended)['input']>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#operations/admin').setUserSuspended)['input']>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['suspension']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['suspension']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['suspension']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'api.list_notes': {
@@ -648,6 +674,19 @@ export interface Registry {
   'api.set_user_role': {
     methods: ["POST"]
     pattern: '/api/v1/users/:id/role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.set_user_suspended': {
+    methods: ["POST"]
+    pattern: '/api/v1/users/:id/suspension'
     types: {
       body: {}
       paramsTuple: [ParamValue]

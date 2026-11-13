@@ -1,6 +1,7 @@
 import User from '#models/user'
 import { loginValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import { signIn } from '#services/sessions'
 import { recordActivity } from '#services/activity'
 
 export default class SessionController {
@@ -8,13 +9,17 @@ export default class SessionController {
     return inertia.render('auth/login', {})
   }
 
-  async store({ request, auth, response, session }: HttpContext) {
-    const { email, password } = await request.validateUsing(loginValidator)
+  async store(ctx: HttpContext) {
+    const { email, password, remember } = await ctx.request.validateUsing(loginValidator)
     const user = await User.verifyCredentials(email, password)
-    session.regenerate()
-    await auth.use('web').login(user)
+    // Said only after the right password, so it does not reveal which emails have accounts.
+    if (user.suspendedAt) {
+      ctx.session.flash('error', ctx.i18n.t('app.auth.suspended'))
+      return ctx.response.redirect().back()
+    }
+    await signIn(ctx, user, remember)
     await recordActivity({ userId: user.id, door: 'web', action: 'sign_in' })
-    return response.redirect().toRoute('dashboard')
+    return ctx.response.redirect().toRoute('dashboard')
   }
 
   async destroy({ auth, response }: HttpContext) {

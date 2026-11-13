@@ -1,8 +1,10 @@
 import vine from '@vinejs/vine'
+import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
 import { roleNames } from '#services/roles'
 import { referenceOf } from '#services/error_log'
+import { revokeSessions } from '#services/sessions'
 import { operation, OperationError } from '#operations/operation'
 
 const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
@@ -168,7 +170,7 @@ const pageSize = 50
 export const listUsers = operation({
   name: 'list_users',
   description:
-    'Needs admin.access. The users, newest first, 50 per page, with their role. Search by part of an email or name.',
+    'Needs admin.access. The users, newest first, 50 per page, with their role and whether they are suspended. Search by part of an email or name.',
   risk: 'read',
   method: 'GET',
   path: '/users',
@@ -206,6 +208,7 @@ export const listUsers = operation({
         role: user.effectiveRole,
         owner: user.isOwner,
         verified: user.emailVerifiedAt !== null,
+        suspended: user.suspendedAt !== null,
         createdAt: user.createdAt.toISO(),
       })),
     }
@@ -233,5 +236,41 @@ export const setUserRole = operation({
     user.role = role
     await user.save()
     return { id, role }
+  },
+})
+
+/**
+ * Stops an account without deleting anything: it is signed out everywhere, cannot sign in, and
+ * its access tokens answer 401. Lifting it gives the account back as it was.
+ */
+export const setUserSuspended = operation({
+  name: 'set_user_suspended',
+  description:
+    'Needs users.manage. Suspend a user (signed out on every device, cannot sign in, their access tokens stop working; their data stays) or lift the suspension. Owners (ADMIN_EMAILS) and your own account cannot be suspended.',
+  risk: 'write',
+  method: 'POST',
+  path: '/users/:id/suspension',
+  permission: 'users.manage',
+  input: vine.create({
+    id: vine.number().withoutDecimals().positive().meta({ description: 'The user id.' }),
+    suspended: vine
+      .boolean()
+      .meta({ description: 'true to suspend the user, false to lift the suspension.' }),
+  }),
+  async run(actor, { id, suspended }) {
+    const user = await User.find(id)
+    if (!user) throw new OperationError('not_found', 'No user with that id.')
+    if (user.isOwner) throw new OperationError('conflict', 'An owner cannot be suspended.')
+    if (user.id === actor.id)
+      throw new OperationError('conflict', 'You cannot suspend your own account.')
+    if (suspended && !user.suspendedAt) {
+      user.suspendedAt = DateTime.now()
+      // Every device signs in again after the suspension is lifted (this saves the user too).
+      await revokeSessions(user)
+    } else if (!suspended && user.suspendedAt) {
+      user.suspendedAt = null
+      await user.save()
+    }
+    return { id, suspended }
   },
 })

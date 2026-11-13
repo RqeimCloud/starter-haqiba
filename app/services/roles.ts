@@ -9,7 +9,7 @@
 export const permissions = [
   /** Open /admin and see the users. */
   'admin.access',
-  /** Change other users' roles. */
+  /** Change other users' roles, and suspend or restore their accounts. */
   'users.manage',
   /** Read and resolve the error log. */
   'errors.manage',
@@ -21,7 +21,7 @@ export type Permission = (typeof permissions)[number]
 
 export const roles = {
   admin: permissions,
-  /** Helps users and fixes errors, but cannot change anyone's role. */
+  /** Helps users and fixes errors, but cannot change anyone's role or suspend anyone. */
   support: ['admin.access', 'errors.manage', 'activity.view'],
   member: [],
 } as const satisfies Record<string, readonly Permission[]>

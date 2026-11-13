@@ -9,7 +9,9 @@ const authConfig = defineConfig({
   guards: {
     /** Browser pages: /auth, /dashboard, /admin. */
     web: sessionGuard({
-      useRememberMeTokens: false,
+      // "Remember me" on sign-in keeps a device signed in for 30 days, renewed on each visit.
+      useRememberMeTokens: true,
+      rememberMeTokensAge: '30 days',
       provider: sessionUserProvider({
         model: () => import('#models/user'),
       }),

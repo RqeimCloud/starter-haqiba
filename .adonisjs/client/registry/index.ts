@@ -218,6 +218,12 @@ const routes = {
     tokens: [[0,"dashboard"],[0,"settings"],[0,"email"]],
     types: placeholder as Registry['settings.email']['types'],
   },
+  'settings.sessions': {
+    methods: ["POST"],
+    pattern: '/dashboard/settings/sessions',
+    tokens: [[0,"dashboard"],[0,"settings"],[0,"sessions"]],
+    types: placeholder as Registry['settings.sessions']['types'],
+  },
   'settings.export': {
     methods: ["GET","HEAD"],
     pattern: '/dashboard/settings/export',
@@ -259,6 +265,12 @@ const routes = {
     pattern: '/admin/users/:id/role',
     tokens: [[0,"admin"],[0,"users"],[1,"id"],[0,"role"]],
     types: placeholder as Registry['admin.role']['types'],
+  },
+  'admin.suspension': {
+    methods: ["POST"],
+    pattern: '/admin/users/:id/suspension',
+    tokens: [[0,"admin"],[0,"users"],[1,"id"],[0,"suspension"]],
+    types: placeholder as Registry['admin.suspension']['types'],
   },
   'api.list_notes': {
     methods: ["GET"],
@@ -307,6 +319,12 @@ const routes = {
     pattern: '/api/v1/users/:id/role',
     tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"role"]],
     types: placeholder as Registry['api.set_user_role']['types'],
+  },
+  'api.set_user_suspended': {
+    methods: ["POST"],
+    pattern: '/api/v1/users/:id/suspension',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"suspension"]],
+    types: placeholder as Registry['api.set_user_suspended']['types'],
   },
   'openapi': {
     methods: ["GET","HEAD"],

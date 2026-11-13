@@ -4,6 +4,7 @@ import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
+import { DbRememberMeTokensProvider } from '@adonisjs/auth/session'
 import { type Permission, type Role, roleOf, roles } from '#services/roles'
 
 const admins = new Set(
@@ -16,6 +17,9 @@ const admins = new Set(
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   /** Bearer tokens for /api/v1 and /mcp, stored as hashes in auth_access_tokens. */
   static accessTokens = DbAccessTokensProvider.forModel(User, { prefix: 'app_' })
+
+  /** "Remember me" on sign-in, one per device, stored as hashes in remember_me_tokens. */
+  static rememberMeTokens = DbRememberMeTokensProvider.forModel(User)
 
   /** The emails in ADMIN_EMAILS: always admins, and their role cannot be changed. */
   get isOwner() {

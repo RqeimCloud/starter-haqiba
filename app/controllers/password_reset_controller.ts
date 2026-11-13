@@ -3,6 +3,7 @@ import User from '#models/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { mailConfigured } from '#services/mail'
 import { recordActivity } from '#services/activity'
+import { revokeSessions, signIn } from '#services/sessions'
 import { sendAccountLink, userOfLink } from '#services/account_links'
 import { forgotPasswordValidator, resetPasswordValidator } from '#validators/user'
 
@@ -37,10 +38,14 @@ export default class PasswordResetController {
     user.password = password
     // Whoever reset the password proved they own the address.
     user.emailVerifiedAt ??= DateTime.now()
-    await user.save()
-    ctx.session.regenerate()
-    await ctx.auth.use('web').login(user)
+    // Whoever had the old password is signed out everywhere (this saves the user too).
+    await revokeSessions(user)
     await recordActivity({ userId: user.id, door: 'web', action: 'reset_password' })
+    if (user.suspendedAt) {
+      ctx.session.flash('error', ctx.i18n.t('app.auth.suspended'))
+      return ctx.response.redirect().toRoute('session.create')
+    }
+    await signIn(ctx, user)
     ctx.session.flash('success', ctx.i18n.t('app.auth.passwordChanged'))
     return ctx.response.redirect().toRoute('dashboard')
   }

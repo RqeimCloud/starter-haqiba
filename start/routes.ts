@@ -67,6 +67,7 @@ router
     // The password is checked again on each of these, so they share the sign-in throttle.
     router.post('settings/password', [controllers.Settings, 'password']).use(authThrottle)
     router.post('settings/email', [controllers.Settings, 'email']).use(authThrottle)
+    router.post('settings/sessions', [controllers.Settings, 'sessions'])
     router.get('settings/export', [controllers.Settings, 'export'])
     router.delete('settings', [controllers.Settings, 'destroy']).use(authThrottle)
   })
@@ -80,9 +81,10 @@ router
     router.post('errors/:id/resolve', [controllers.Admin, 'resolve'])
     router.get('activity', [controllers.Admin, 'activity'])
     router.post('users/:id/role', [controllers.Admin, 'role'])
+    router.post('users/:id/suspension', [controllers.Admin, 'suspension'])
   })
   .prefix('/admin')
-  // Each page's operation checks its own permission too (errors, activity, roles).
+  // Each page's operation checks its own permission too (errors, activity, roles, suspension).
   .use([middleware.auth(), middleware.can({ permission: 'admin.access' })])
 
 /**

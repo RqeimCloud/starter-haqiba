@@ -39,6 +39,7 @@ export type ScannedRoutes = {
     'settings.profile': { paramsTuple?: []; params?: {} }
     'settings.password': { paramsTuple?: []; params?: {} }
     'settings.email': { paramsTuple?: []; params?: {} }
+    'settings.sessions': { paramsTuple?: []; params?: {} }
     'settings.export': { paramsTuple?: []; params?: {} }
     'settings.destroy': { paramsTuple?: []; params?: {} }
     'admin': { paramsTuple?: []; params?: {} }
@@ -46,6 +47,7 @@ export type ScannedRoutes = {
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.activity': { paramsTuple?: []; params?: {} }
     'admin.role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.suspension': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.list_notes': { paramsTuple?: []; params?: {} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.delete_note': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -54,6 +56,7 @@ export type ScannedRoutes = {
     'api.list_activity': { paramsTuple?: []; params?: {} }
     'api.list_users': { paramsTuple?: []; params?: {} }
     'api.set_user_role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api.set_user_suspended': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'openapi': { paramsTuple?: []; params?: {} }
     'mcp': { paramsTuple?: []; params?: {} }
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
@@ -127,11 +130,14 @@ export type ScannedRoutes = {
     'settings.profile': { paramsTuple?: []; params?: {} }
     'settings.password': { paramsTuple?: []; params?: {} }
     'settings.email': { paramsTuple?: []; params?: {} }
+    'settings.sessions': { paramsTuple?: []; params?: {} }
     'admin.resolve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.suspension': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.create_note': { paramsTuple?: []; params?: {} }
     'api.resolve_error': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api.set_user_role': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api.set_user_suspended': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'mcp': { paramsTuple?: []; params?: {} }
   }
   DELETE: {

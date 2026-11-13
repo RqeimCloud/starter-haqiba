@@ -35,6 +35,10 @@ const { t } = useI18n()
         class="text-muted-foreground -mt-2 justify-self-end text-sm underline-offset-4 hover:underline"
         >{{ t('auth.forgotLink') }}</Link
       >
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="remember" class="accent-primary size-4" />
+        {{ t('auth.remember') }}
+      </label>
       <Button
         type="submit"
         class="h-12 rounded-[14px]"

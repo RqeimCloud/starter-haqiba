@@ -105,7 +105,9 @@
     "emailVerified": "Your email is confirmed.",
     "verifySent": "We sent the confirmation link again.",
     "verifyBanner": "Confirm your email address from the link we sent you.",
-    "verifyResend": "Send again"
+    "verifyResend": "Send again",
+    "remember": "Keep me signed in on this device",
+    "suspended": "This account is suspended. Contact the app's team to restore it."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -186,7 +188,13 @@
     "searchPlaceholder": "Email or name",
     "noUsers": "No users match.",
     "reference": "Code",
-    "findReference": "Find by code"
+    "findReference": "Find by code",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "suspendedBadge": "Suspended",
+    "suspended": "The account is suspended and signed out everywhere.",
+    "restored": "The account is restored.",
+    "actions": "Actions"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -251,7 +259,7 @@
     "changeEmail": "Change email",
     "emailChanged": "Your email is changed. Confirm it from the link we sent.",
     "password": "Password",
-    "passwordLead": "Every older reset link stops working once you save.",
+    "passwordLead": "Every other device is signed out, and every older reset link stops working once you save.",
     "changePassword": "Change password",
     "currentPassword": "Current password",
     "wrongPassword": "Your current password is not right.",
@@ -261,6 +269,10 @@
     "delete": "Delete account",
     "deleteLead": "Your account, notes, files and access tokens are deleted for good. This cannot be undone.",
     "deleteConfirm": "Delete my account for good",
-    "deleted": "Your account is deleted."
+    "deleted": "Your account is deleted.",
+    "sessions": "Devices",
+    "sessionsLead": "Lost a phone or signed in on a shared computer? Sign out everywhere except here.",
+    "signOutOthers": "Sign out other devices",
+    "signedOutOthers": "Every other device is signed out."
   }
 }

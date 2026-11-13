@@ -55,6 +55,7 @@ export interface ApiDefinition {
     profile: typeof routes['settings.profile']
     password: typeof routes['settings.password']
     email: typeof routes['settings.email']
+    sessions: typeof routes['settings.sessions']
     export: typeof routes['settings.export']
     destroy: typeof routes['settings.destroy']
   }
@@ -63,6 +64,7 @@ export interface ApiDefinition {
     resolve: typeof routes['admin.resolve']
     activity: typeof routes['admin.activity']
     role: typeof routes['admin.role']
+    suspension: typeof routes['admin.suspension']
   }
   api: {
     listNotes: typeof routes['api.list_notes']
@@ -73,6 +75,7 @@ export interface ApiDefinition {
     listActivity: typeof routes['api.list_activity']
     listUsers: typeof routes['api.list_users']
     setUserRole: typeof routes['api.set_user_role']
+    setUserSuspended: typeof routes['api.set_user_suspended']
   }
   openapi: typeof routes['openapi']
   mcp: typeof routes['mcp'] & {

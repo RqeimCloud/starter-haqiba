@@ -1,7 +1,14 @@
 import { roleNames } from '#services/roles'
 import type { HttpContext } from '@adonisjs/core/http'
 import { perform } from '#operations/operation'
-import { listActivity, listErrors, listUsers, resolveError, setUserRole } from '#operations/admin'
+import {
+  listActivity,
+  listErrors,
+  listUsers,
+  resolveError,
+  setUserRole,
+  setUserSuspended,
+} from '#operations/admin'
 
 /** The admin pages run the same operations an admin's agent calls through MCP. */
 export default class AdminController {
@@ -22,6 +29,16 @@ export default class AdminController {
     const input = await setUserRole.input.validate({ ...request.only(['role']), id: params.id })
     await perform(setUserRole, auth.getUserOrFail(), input, 'web')
     session.flash('success', i18n.t('app.admin.roleChanged'))
+    return response.redirect().back()
+  }
+
+  async suspension({ params, request, auth, response, session, i18n }: HttpContext) {
+    const input = await setUserSuspended.input.validate({
+      ...request.only(['suspended']),
+      id: params.id,
+    })
+    await perform(setUserSuspended, auth.getUserOrFail(), input, 'web')
+    session.flash('success', i18n.t(input.suspended ? 'app.admin.suspended' : 'app.admin.restored'))
     return response.redirect().back()
   }
 

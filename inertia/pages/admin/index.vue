@@ -33,6 +33,7 @@ const props = defineProps<{
     role: string
     owner: boolean
     verified: boolean
+    suspended: boolean
     createdAt: string | null
   }[]
 }>()
@@ -42,6 +43,10 @@ const { t, date } = useI18n()
 const canManage = computed(
   () => inertiaPage.props.user?.permissions.includes('users.manage') ?? false
 )
+
+/** Owners (ADMIN_EMAILS) and your own account keep their role and cannot be suspended. */
+const canChange = (user: { id: number; owner: boolean }) =>
+  canManage.value && !user.owner && user.id !== inertiaPage.props.user?.id
 
 /** The list's own address with the search kept, so paging stays inside the results. */
 const pageUrl = (number: number) => {
@@ -90,22 +95,27 @@ const submitSearch = (event: Event) => {
               <TableHead class="ps-6">{{ t('admin.email') }}</TableHead>
               <TableHead>{{ t('admin.name') }}</TableHead>
               <TableHead>{{ t('admin.role') }}</TableHead>
-              <TableHead class="pe-6">{{ t('admin.joined') }}</TableHead>
+              <TableHead :class="{ 'pe-6': !canManage }">{{ t('admin.joined') }}</TableHead>
+              <TableHead v-if="canManage" class="pe-6">
+                <span class="sr-only">{{ t('admin.actions') }}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="user in users" :key="user.id">
               <TableCell class="ps-6">
                 <span dir="ltr">{{ user.email }}</span>
-                <Badge v-if="!user.verified" variant="outline" class="ms-2">{{
+                <Badge v-if="user.suspended" variant="destructive" class="ms-2">{{
+                  t('admin.suspendedBadge')
+                }}</Badge>
+                <Badge v-else-if="!user.verified" variant="outline" class="ms-2">{{
                   t('admin.unverified')
                 }}</Badge>
               </TableCell>
               <TableCell>{{ user.fullName ?? '—' }}</TableCell>
               <TableCell>
-                <!-- Owners (ADMIN_EMAILS) and your own account keep their role. -->
                 <Form
-                  v-if="canManage && !user.owner && user.id !== inertiaPage.props.user?.id"
+                  v-if="canChange(user)"
                   route="admin.role"
                   :params="{ id: user.id }"
                   v-slot="{ processing, submit }"
@@ -130,7 +140,30 @@ const submitSearch = (event: Event) => {
                   }}</Badge>
                 </span>
               </TableCell>
-              <TableCell class="text-muted-foreground pe-6">{{ date(user.createdAt) }}</TableCell>
+              <TableCell class="text-muted-foreground" :class="{ 'pe-6': !canManage }">{{
+                date(user.createdAt)
+              }}</TableCell>
+              <TableCell v-if="canManage" class="pe-6 text-end">
+                <Form
+                  v-if="canChange(user)"
+                  route="admin.suspension"
+                  :params="{ id: user.id }"
+                  v-slot="{ processing }"
+                >
+                  <input
+                    type="hidden"
+                    name="suspended"
+                    :value="user.suspended ? 'false' : 'true'"
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    :variant="user.suspended ? 'outline' : 'ghost'"
+                    :disabled="processing"
+                    >{{ user.suspended ? t('admin.restore') : t('admin.suspend') }}</Button
+                  >
+                </Form>
+              </TableCell>
             </TableRow>
           </TableBody>
         </Table>

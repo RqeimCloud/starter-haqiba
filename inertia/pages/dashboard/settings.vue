@@ -5,7 +5,7 @@
  */
 import { Head } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
-import { Download, Trash2 } from '@lucide/vue'
+import { Download, LogOut, Trash2 } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import FormField from '~/components/form_field.vue'
 import { Button, buttonVariants } from '~/components/ui/button'
@@ -118,6 +118,20 @@ const { t } = useI18n()
             <Button type="submit" class="justify-self-start" :disabled="processing">{{
               t('settings.changePassword')
             }}</Button>
+          </Form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{{ t('settings.sessions') }}</CardTitle>
+          <CardDescription>{{ t('settings.sessionsLead') }}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form v-slot="{ processing }" route="settings.sessions">
+            <Button type="submit" variant="outline" :disabled="processing">
+              <LogOut />{{ t('settings.signOutOthers') }}
+            </Button>
           </Form>
         </CardContent>
       </Card>

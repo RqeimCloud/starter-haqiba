@@ -7,6 +7,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { mailConfigured } from '#services/mail'
 import { recordActivity } from '#services/activity'
 import { sendAccountLink } from '#services/account_links'
+import { revokeSessions, sessionVersionKey } from '#services/sessions'
 import {
   confirmPasswordValidator,
   emailChangeValidator,
@@ -39,13 +40,25 @@ export default class SettingsController {
     const { currentPassword, password } = await ctx.request.validateUsing(passwordChangeValidator)
     const user = ctx.auth.getUserOrFail()
     if (!(await user.verifyPassword(currentPassword))) return this.wrongPassword(ctx)
-    // Every reset link dies with the old password (it is bound to it).
+    // Every reset link dies with the old password (it is bound to it), and every other
+    // device is signed out; this one stays signed in (this saves the user too).
     user.password = password
-    await user.save()
+    await revokeSessions(user)
     ctx.session.regenerate()
+    ctx.session.put(sessionVersionKey, user.sessionVersion)
     await recordActivity({ userId: user.id, door: 'web', action: 'change_password' })
     ctx.session.flash('success', ctx.i18n.t('app.auth.passwordChanged'))
     return ctx.response.redirect().back()
+  }
+
+  /** For a lost phone or a shared computer: every other device must sign in again. */
+  async sessions({ auth, session, response, i18n }: HttpContext) {
+    const user = auth.getUserOrFail()
+    await revokeSessions(user)
+    session.put(sessionVersionKey, user.sessionVersion)
+    await recordActivity({ userId: user.id, door: 'web', action: 'sign_out_others' })
+    session.flash('success', i18n.t('app.settings.signedOutOthers'))
+    return response.redirect().back()
   }
 
   /** The new address is used at once and must be confirmed again; old links stop working. */
