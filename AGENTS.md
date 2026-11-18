@@ -83,10 +83,19 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
 
 ## Fast navigation, data from the server
 
-- Links prefetch: `prefetch` (hover) on desktop, `prefetch="mount"` in the phone tab bar. A
-  prefetched page renders at once from the cache and Inertia refreshes it from the server
-  (`cacheFor: ['30s', '5m']`). This is the "client-side" feel on phones; the data still comes
-  from the controller every time.
+- **One shell, the one Rqeim Account and Rqeim Cloud use** (`inertia/layouts/app.vue`,
+  `inertia/components/app_navigation.vue`): from `lg` up an icon rail on the inline start (the
+  mark, the destinations, language/theme/sign-out at its foot) beside the page in one floating
+  card; below `lg` the page alone and a bottom bar of four destinations plus «المزيد», a sheet
+  with every destination and the same controls. Add a destination to `items` in the layout only.
+- Links prefetch: `prefetch` (hover) on the rail, `prefetch="mount"` in the phone bar. On a phone
+  every page this window has seen (visited or prefetched) is painted from memory at once and the
+  same visit's request replaces its props (`inertia/lib/instant_navigation.ts`, an Inertia instant
+  visit); offline it simply stays, with a banner. Memory only: pages are `no-store` (Inertia
+  middleware) and nothing goes to Cache Storage or Web Storage. Never remember `auth/` or
+  `errors/` pages, and the copies are dropped when the signed-in user changes.
+- Every page is imported eagerly in `inertia/app.ts` (one `app.js`), so a visit never waits for a
+  page chunk. Split off with `import()` only a heavy library nothing else needs.
 - For a detail page opened from a list, use an instant visit (`instant component="..." :page-props`)
   with the data the list already has; the server's answer replaces it.
 - After a write, Inertia reloads the page's props. Do not keep a client-side copy of server data.
@@ -254,11 +263,15 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   `resources/views/inertia_layout.edge` from `app.meta.*`, so link previews work without JS.
   The preview image is `public/og-image.png` (1200×630): replace it with the owner's logo and
   name before launch.
-- **Installable app (PWA) with no service worker, on purpose.** `/manifest.webmanifest`
-  (`SeoController.manifest`, in the visitor's language) and the icons in `public/icons/` are all
-  it takes to install. Do not add a service worker or `vite-plugin-pwa`: a cache would serve an
-  old build after every deploy and break the quick edit-and-see loop. Replace the icons with the
-  owner's mark (192, 512, maskable 512 with the mark inside the middle 80%, apple-touch 180).
+- **Installable app (PWA).** `/manifest.webmanifest` (`SeoController.manifest`, in the visitor's
+  language), the icons in `public/icons/`, and `public/sw.js`, a worker that **caches nothing**:
+  it answers a page load with no network with its inlined offline page and never touches any
+  other request. Do not add caching or `vite-plugin-pwa`: a cache would serve an old build after a
+  deploy. `inertia/lib/pwa.ts` registers it (`updateViaCache: 'none'`, a check on resume, one
+  reload when a new deploy's worker takes over) and, in the installed app, keeps back/forward
+  gestures on the page and replaces history on iOS. Pinch zoom stays on (accessibility). Replace
+  the icons with the owner's mark (192, 512, maskable 512 with the mark inside the middle 80%,
+  apple-touch 180).
 - `/privacy` and `/terms` are template text in `resources/lang/*/app.json` (`legal.*`): replace
   it with the owner's own before launch.
 

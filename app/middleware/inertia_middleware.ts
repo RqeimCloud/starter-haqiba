@@ -35,6 +35,14 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     await this.init(ctx)
     const output = await next()
+    /**
+     * Pages and Inertia visits are never stored by the browser: a deploy or a change shows on
+     * the next request, and the phone's instant navigation keeps its copies in memory only.
+     * A response that set its own policy (downloads, files) keeps it.
+     */
+    if (ctx.request.method() === 'GET' && !ctx.response.getHeader('cache-control')) {
+      ctx.response.header('Cache-Control', 'private, no-store')
+    }
     this.dispose(ctx)
     return output
   }

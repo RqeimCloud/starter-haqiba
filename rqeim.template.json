@@ -38,7 +38,7 @@
     },
     {
       "version": 7,
-      "notes": "The production build fails with `Could not load @generated/registry` (inertia/client.ts) because `.dockerignore` leaves out `.adonisjs/`, and only the dev server writes the route registry there. Remove the `.adonisjs` line from `.dockerignore`, make sure `.adonisjs/client/registry/` is committed (run `node ace serve` once in the copy if it is missing or stale, then commit it), push, and check the copy builds. Publish with the owner's permission and record version 7."
+      "notes": "Two parts. Read the template's AGENTS.md (\"Fast navigation, data from the server\", \"Installable app (PWA)\").\n\n1. The production build fails with `Could not load @generated/registry` (inertia/client.ts) because `.dockerignore` leaves out `.adonisjs/`, and only the dev server writes the route registry there. Remove the `.adonisjs` line from `.dockerignore` and make sure `.adonisjs/client/registry/` is committed (run `node ace serve` once in the copy if it is missing or stale, then commit it).\n2. The shell of Rqeim Account and Rqeim Cloud: take `inertia/components/app_navigation.vue`, `inertia/layouts/app.vue` (keep this project's own destinations in `items`), `inertia/components/offline_banner.vue`, the `compact` prop of `brand.vue` and `locale_switch.vue`, `inertia/lib/instant_navigation.ts` and `inertia/lib/pwa.ts` with their calls and the eager page glob in `inertia/app.ts`, `public/sw.js`, the `no-store` default in `app/middleware/inertia_middleware.ts`, and the strings `nav.more`, `common.close`, `offline.*` in both languages.\n\nPush, check the copy builds and its preview answers on a phone width and a desktop width, then publish with the owner's permission and record version 7."
     }
   ]
 }

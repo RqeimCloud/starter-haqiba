@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import { Link } from '@adonisjs/inertia/vue'
-import { Form } from '@adonisjs/inertia/vue'
+import { Form, Link } from '@adonisjs/inertia/vue'
+import { useMediaQuery } from '@vueuse/core'
+import {
+  DialogClose,
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
 import {
   FolderOpen,
   KeyRound,
@@ -11,132 +19,174 @@ import {
   NotebookPen,
   Settings,
   Shield,
+  X,
 } from '@lucide/vue'
+import AppNavigation, { type NavItem } from '~/components/app_navigation.vue'
 import Brand from '~/components/brand.vue'
 import FlashToasts from '~/components/flash_toasts.vue'
+import OfflineBanner from '~/components/offline_banner.vue'
 import SkipLink from '~/components/skip_link.vue'
 import LocaleSwitch from '~/components/locale_switch.vue'
 import ThemeToggle from '~/components/theme_toggle.vue'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { urlFor } from '~/client'
+import { PHONE_QUERY } from '~/lib/instant_navigation'
 import { useI18n } from '~/lib/i18n'
 import { cn } from '~/lib/utils'
 
+/**
+ * The shell of Rqeim Account and Rqeim Cloud: from `lg` up an icon rail on the inline start
+ * (the mark, the destinations, then language, theme and sign-out at its foot) beside the page
+ * in one floating card; on a phone the page alone and the bottom bar, whose last cell opens a
+ * sheet with every destination and the same controls. The document is the only scroller.
+ */
 const page = usePage()
 const { t } = useI18n()
 
-type Item = {
-  label: string
-  route: 'dashboard' | 'files.index' | 'tokens.index' | 'settings.index' | 'admin'
-  icon: Component
-}
-const items = computed<Item[]>(() => [
-  { label: t('nav.notes'), route: 'dashboard', icon: NotebookPen },
-  { label: t('nav.files'), route: 'files.index', icon: FolderOpen },
-  { label: t('nav.tokens'), route: 'tokens.index', icon: KeyRound },
-  { label: t('nav.settings'), route: 'settings.index', icon: Settings },
+const items = computed<NavItem[]>(() => [
+  { key: 'dashboard', label: t('nav.notes'), href: urlFor('dashboard'), icon: NotebookPen },
+  { key: 'files', label: t('nav.files'), href: urlFor('files.index'), icon: FolderOpen },
+  { key: 'tokens', label: t('nav.tokens'), href: urlFor('tokens.index'), icon: KeyRound },
+  { key: 'settings', label: t('nav.settings'), href: urlFor('settings.index'), icon: Settings },
   ...(page.props.user?.permissions.includes('admin.access')
-    ? [{ label: t('nav.admin'), route: 'admin' as const, icon: Shield }]
+    ? [{ key: 'admin', label: t('nav.admin'), href: urlFor('admin'), icon: Shield }]
     : []),
 ])
 
-const path = computed(() => page.url.split('?')[0])
-/** The admin area has several pages; its tab stays lit on all of them. */
-const isActive = (route: Item['route']) =>
-  route === 'admin' ? path.value.startsWith(urlFor('admin')) : path.value === urlFor(route)
+/** The admin area has several pages; its destination stays lit on all of them. */
+const activeKey = computed(() => {
+  const path = page.url.split('?')[0]
+  const match = items.value.find((item) =>
+    item.key === 'admin' ? path.startsWith(item.href) : path === item.href
+  )
+  return match?.key ?? ''
+})
+
+// The bar mounts on phones only, so its `prefetch="mount"` never runs on a desktop.
+const isPhone = useMediaQuery(PHONE_QUERY)
+const moreOpen = ref(false)
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)]">
+  <div
+    class="bg-background flex min-h-dvh ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)]"
+  >
     <SkipLink />
-    <header class="bg-background/80 sticky top-0 z-20 border-b backdrop-blur">
-      <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div class="flex items-center gap-6">
-          <Brand />
-          <!-- Desktop: links prefetch on hover and the cached page shows at once. -->
-          <nav class="hidden items-center gap-1 md:flex" :aria-label="t('nav.menu')">
-            <Link
-              v-for="item in items"
-              :key="item.route"
-              :route="item.route"
-              prefetch
-              :aria-current="isActive(item.route) ? 'page' : undefined"
-              :class="
-                cn(
-                  buttonVariants({ variant: 'ghost', size: 'sm' }),
-                  isActive(item.route) && 'bg-accent'
-                )
-              "
-            >
-              <component :is="item.icon" />
-              {{ item.label }}
-            </Link>
-          </nav>
-        </div>
-        <div class="flex items-center gap-1">
-          <LocaleSwitch />
-          <ThemeToggle />
-          <Link
-            route="session.destroy"
-            method="post"
-            as="button"
-            :class="buttonVariants({ variant: 'ghost', size: 'icon' })"
-            :aria-label="t('nav.logout')"
-          >
-            <LogOut class="rtl:-scale-x-100" />
-          </Link>
-        </div>
-      </div>
-    </header>
-
-    <main
-      id="main"
-      tabindex="-1"
-      class="mx-auto w-full max-w-5xl flex-1 outline-none px-4 py-8 pb-28 sm:px-6 md:pb-10"
+    <aside
+      class="hidden w-[88px] shrink-0 flex-col items-center self-start py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh"
     >
-      <div
-        v-if="page.props.mailEnabled && page.props.user && !page.props.user.emailVerified"
-        class="bg-muted mb-6 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"
-        role="status"
-      >
-        <MailWarning class="text-muted-foreground size-4 shrink-0" />
-        <span class="flex-1">{{ t('auth.verifyBanner') }}</span>
-        <Form route="email_verification.store" v-slot="{ processing }">
-          <Button type="submit" size="sm" variant="outline" :disabled="processing">{{
-            t('auth.verifyResend')
-          }}</Button>
-        </Form>
-      </div>
-      <slot />
-    </main>
-
-    <!--
-      Phone: a bottom tab bar. Each tab is prefetched when it mounts, so a tap renders the
-      cached page instantly and Inertia refreshes it from the server in the background.
-    -->
-    <nav
-      class="bg-background/90 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-      :aria-label="t('nav.menu')"
-    >
-      <div class="mx-auto flex max-w-md">
+      <Brand compact />
+      <AppNavigation variant="rail" :items="items" :active-key="activeKey" class="mt-6 px-1" />
+      <div class="mt-auto flex flex-col items-center gap-2">
+        <LocaleSwitch compact />
+        <ThemeToggle />
         <Link
-          v-for="item in items"
-          :key="item.route"
-          :route="item.route"
-          prefetch="mount"
-          :aria-current="isActive(item.route) ? 'page' : undefined"
-          :class="
-            cn(
-              'text-muted-foreground flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs',
-              isActive(item.route) && 'text-foreground font-medium'
-            )
-          "
+          route="session.destroy"
+          method="post"
+          as="button"
+          :class="buttonVariants({ variant: 'ghost', size: 'icon' })"
+          :aria-label="t('nav.logout')"
+          :title="t('nav.logout')"
         >
-          <component :is="item.icon" class="size-5" />
-          {{ item.label }}
+          <LogOut class="rtl:-scale-x-100" />
         </Link>
       </div>
-    </nav>
+    </aside>
+
+    <!-- The page: one card, full-bleed on a phone and floating from sm up. -->
+    <div class="flex min-w-0 flex-1 flex-col sm:p-3">
+      <main
+        id="main"
+        tabindex="-1"
+        class="bg-card ring-border/60 flex w-full flex-1 flex-col shadow-xs ring-1 outline-none sm:rounded-3xl"
+      >
+        <div
+          class="mx-auto w-full max-w-5xl flex-1 px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 sm:px-8 sm:pt-8 lg:pb-12"
+        >
+          <OfflineBanner />
+          <div
+            v-if="page.props.mailEnabled && page.props.user && !page.props.user.emailVerified"
+            class="bg-muted mb-6 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"
+            role="status"
+          >
+            <MailWarning class="text-muted-foreground size-4 shrink-0" />
+            <span class="flex-1">{{ t('auth.verifyBanner') }}</span>
+            <Form route="email_verification.store" v-slot="{ processing }">
+              <Button type="submit" size="sm" variant="outline" :disabled="processing">{{
+                t('auth.verifyResend')
+              }}</Button>
+            </Form>
+          </div>
+          <slot />
+        </div>
+      </main>
+    </div>
+
+    <template v-if="isPhone">
+      <AppNavigation
+        variant="bottom"
+        :items="items"
+        :active-key="activeKey"
+        more
+        @more="moreOpen = true"
+      />
+      <!-- «المزيد»: every destination, then language, theme and sign-out, in one bottom sheet. -->
+      <DialogRoot v-model:open="moreOpen">
+        <DialogPortal>
+          <DialogOverlay
+            class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-40 bg-black/40"
+          />
+          <DialogContent
+            :aria-describedby="undefined"
+            class="bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[calc(env(safe-area-inset-bottom)+1rem)] outline-none"
+          >
+            <DialogTitle class="sr-only">{{ t('nav.menu') }}</DialogTitle>
+            <div class="flex items-center justify-between gap-3 px-5 pt-4">
+              <Brand />
+              <DialogClose
+                :class="buttonVariants({ variant: 'ghost', size: 'icon' })"
+                :aria-label="t('common.close')"
+              >
+                <X class="size-4" aria-hidden="true" />
+              </DialogClose>
+            </div>
+            <nav class="mt-3 flex flex-col gap-0.5 px-3" :aria-label="t('nav.menu')">
+              <Link
+                v-for="item in items"
+                :key="item.key"
+                :href="item.href"
+                :aria-current="activeKey === item.key ? 'page' : undefined"
+                :class="
+                  cn(
+                    'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+                    activeKey === item.key
+                      ? 'bg-foreground/[0.06] text-foreground'
+                      : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground'
+                  )
+                "
+                @click="moreOpen = false"
+              >
+                <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+              </Link>
+            </nav>
+            <div class="mt-3 flex items-center justify-center gap-2 border-t px-5 pt-4">
+              <LocaleSwitch />
+              <ThemeToggle />
+              <Link
+                route="session.destroy"
+                method="post"
+                as="button"
+                :class="buttonVariants({ variant: 'ghost', size: 'sm' })"
+              >
+                <LogOut class="rtl:-scale-x-100" />
+                {{ t('nav.logout') }}
+              </Link>
+            </div>
+          </DialogContent>
+        </DialogPortal>
+      </DialogRoot>
+    </template>
     <FlashToasts />
   </div>
 </template>

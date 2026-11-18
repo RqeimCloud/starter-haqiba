@@ -16,7 +16,8 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "settings": "Settings",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "more": "More"
   },
   "landing": {
     "badge": "Runs on Rqeim Cloud · AdonisJS",
@@ -274,5 +275,12 @@
     "sessionsLead": "Lost a phone or signed in on a shared computer? Sign out everywhere except here.",
     "signOutOthers": "Sign out other devices",
     "signedOutOthers": "Every other device is signed out."
+  },
+  "common": {
+    "close": "Close"
+  },
+  "offline": {
+    "title": "You are offline; the pages you opened still work.",
+    "retry": "Try again"
   }
 }

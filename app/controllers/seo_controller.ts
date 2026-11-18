@@ -22,8 +22,8 @@ export default class SeoController {
   }
 
   /**
-   * The web app manifest, in the visitor's language. Installing the app needs nothing more:
-   * there is no service worker on purpose, so nothing is cached and every change shows at once.
+   * The web app manifest, in the visitor's language. With `public/sw.js` (which caches nothing
+   * and only answers an offline page load) it is all installing the app takes.
    */
   async manifest({ i18n, response }: HttpContext) {
     response.header('Content-Type', 'application/manifest+json; charset=utf-8')
