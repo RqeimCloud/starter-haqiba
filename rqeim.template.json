@@ -10,7 +10,7 @@
   "appPort": 3333,
   "compose": true,
   "healthPath": "/health",
-  "version": 6,
+  "version": 7,
   "upgrades": [
     {
       "version": 1,
@@ -35,6 +35,10 @@
     {
       "version": 6,
       "notes": "Zero-downtime deploys need a health check on the app service. In `compose.yaml`, under `services.app`, add the template's `healthcheck:` block (a `node -e` fetch of `http://127.0.0.1:3333/health`, interval 10s, timeout 5s, start_period 120s, retries 3) before `depends_on`. If this project has no `/health` route, add the template's `HealthController` and route first; if it listens on another port, use that port. Check the copy builds and its preview answers, then publish with the owner's permission and record version 6."
+    },
+    {
+      "version": 7,
+      "notes": "The production build fails with `Could not load @generated/registry` (inertia/client.ts) because `.dockerignore` leaves out `.adonisjs/`, and only the dev server writes the route registry there. Remove the `.adonisjs` line from `.dockerignore`, make sure `.adonisjs/client/registry/` is committed (run `node ace serve` once in the copy if it is missing or stale, then commit it), push, and check the copy builds. Publish with the owner's permission and record version 7."
     }
   ]
 }

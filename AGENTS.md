@@ -63,6 +63,8 @@ Server libraries are `dependencies`.
 - Navigate and submit with `Link` and `Form` from `@adonisjs/inertia/vue`, by **route name**
   (`route="tokens.index"`), never by hard-coded URL. Names are typed from `start/routes.ts`; run
   `node ace codegen` after changing routes or pages (`node ace serve` does it for you).
+  Commit what it writes under `.adonisjs/`: the production build reads the route registry from
+  there (only the dev server regenerates it), so never add `.adonisjs` to `.dockerignore`.
 - Shared props (`user`, `locale`, `errors`) and flash (`success`, `error`, `token`) come from
   `app/middleware/inertia_middleware.ts`. Return models through a transformer, never raw.
 

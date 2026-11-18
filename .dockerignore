@@ -3,5 +3,4 @@ build
 tmp
 .env
 .git
-.adonisjs
 public/assets
