@@ -1,4 +1,4 @@
-# AdonisJS with PostgreSQL
+# Web app
 
 A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue (RTL and LTR),
 Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page with
