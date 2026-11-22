@@ -244,10 +244,12 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   with no token table: a reset link is bound to the current password and dies once it changes;
   a confirmation link lasts 24 hours. `/auth/forgot-password` answers the same whether the email
   has an account or not.
-- **Files** go through `@adonisjs/drive` (`config/drive.ts`), whose `fs` disk sits on the
-  `uploads` volume (`UPLOADS_DIR`) that Rqeim keeps across deploys and archives daily. Read and
-  write with `drive.use()` (`moveFromFs`, `getStream`, `delete`), never with paths, so moving
-  to object storage later is a config change. The disk is private (`serveFiles: false`): a file
+- **Files** go through `@adonisjs/drive` (`config/drive.ts`). Production uses the `s3` disk when
+  Rqeim's managed storage is on (it sets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+  `AWS_ENDPOINT_URL`, `AWS_REGION`, `AWS_BUCKET`; copies and local development get none); without
+  them the `fs` disk sits on the `uploads` volume (`UPLOADS_DIR`) that Rqeim keeps across deploys
+  and archives daily. Read and write with `drive.use()` (`moveFromFs`, `getStream`, `delete`),
+  never with paths, so the disk is a config matter. The disk is private (`serveFiles: false`): a file
   reaches the browser only through a route that checks its owner. `/dashboard/files` shows the
   pattern: validate size and extension, store under a random key, keep the visitor's name only
   in the database, scope every query to the user, and stream it as a download

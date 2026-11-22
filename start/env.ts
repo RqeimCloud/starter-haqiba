@@ -53,6 +53,13 @@ export default await Env.create(new URL('../', import.meta.url), {
   /** How much each user may store in Files, in MB. Default 100. */
   UPLOAD_QUOTA_MB: Env.schema.number.optional(),
 
+  // Object storage: Rqeim sets these in production when the project's storage is on
+  AWS_ACCESS_KEY_ID: Env.schema.string.optional(),
+  AWS_SECRET_ACCESS_KEY: Env.schema.string.optional(),
+  AWS_ENDPOINT_URL: Env.schema.string.optional(),
+  AWS_REGION: Env.schema.string.optional(),
+  AWS_BUCKET: Env.schema.string.optional(),
+
   // WhatsApp through gowa on the internal network (optional; see AGENTS.md)
   GOWA_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   GOWA_BASIC_AUTH: Env.schema.secret.optional(),
