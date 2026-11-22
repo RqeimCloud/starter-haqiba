@@ -10,6 +10,15 @@ RUN npm ci --no-audit --no-fund
 FROM deps AS production-deps
 RUN npm prune --omit=dev --no-audit --no-fund
 
+# Development: a Rqeim Cloud copy in «dev» mode builds this stage only (`--target dev`) and mounts
+# its live files over /app, so an edit shows in the copy's address within seconds. Rebuilt only
+# when this file or the package files change. A production build never runs it. compose.yaml's
+# environment still applies (the database, APP_KEY); only NODE_ENV is set back to development.
+FROM deps AS dev
+ENV __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=.rqeim.dev
+EXPOSE 3333
+CMD ["sh", "-c", "export NODE_ENV=development && node ace migration:run --force && exec node ace serve --hmr"]
+
 FROM deps AS build
 COPY . .
 RUN node ace build
