@@ -1,5 +1,7 @@
 # Web app
 
+For an app where people sign up and keep their data: AdonisJS with PostgreSQL, ready to deploy, with a bilingual landing page, sign-in and accounts, a dashboard with role-based admin, a job queue, and an API and MCP.
+
 A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue (RTL and LTR),
 Tailwind CSS 4, VueUse and motion-v, on PostgreSQL. It ships a bilingual landing page with
 privacy and terms pages, sign-in with "remember me", password reset and email confirmation at
