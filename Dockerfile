@@ -29,7 +29,7 @@ WORKDIR /app
 # Client libraries are devDependencies: Vite already bundled them into public/assets.
 COPY --from=production-deps /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/build ./
-RUN mkdir -p storage/uploads && chown node:node storage/uploads
+RUN mkdir -p storage/data storage/uploads && chown node:node storage/data storage/uploads
 USER node
 EXPOSE 3333
 # Migrations run before the app takes visitors; a failed one fails the deploy.

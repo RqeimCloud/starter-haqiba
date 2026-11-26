@@ -1,7 +1,7 @@
-# One application and its database. Rqeim runs it as is: service names are the addresses
-# (`db:5432`), and every SERVICE_* value is generated once per environment and kept secret.
-# Project variables (set in Rqeim) win over the values here; put real secrets there (SMTP_*,
-# MAIL_FROM_ADDRESS, ADMIN_EMAILS, GOWA_*). Queued jobs run inside `app` (start/jobs.ts).
+# One application with its SQLite database in a file. Rqeim runs it as is; every SERVICE_* value
+# is generated once per environment and kept secret. Project variables (set in Rqeim) win over
+# the values here; put real secrets there (SMTP_*, MAIL_FROM_ADDRESS, ADMIN_EMAILS, GOWA_*).
+# Queued jobs run inside `app` (start/jobs.ts). To move to PostgreSQL, see AGENTS.md.
 services:
   app:
     build: .
@@ -17,16 +17,15 @@ services:
       APP_URL: ${RQEIM_PUBLIC_URL}
       SESSION_DRIVER: cookie
       LIMITER_STORE: memory
-      DB_HOST: db
-      DB_PORT: '5432'
-      DB_USER: app
-      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
-      DB_DATABASE: app
+      DB_FILE: /app/storage/data/app.sqlite
       UPLOADS_DIR: /app/storage/uploads
     volumes:
-      # Uploaded files: kept across deploys and archived daily by Rqeim.
+      # The database and uploaded files: kept across deploys and archived daily by Rqeim (the
+      # database file as a consistent copy, taken while the app writes).
+      - data:/app/storage/data
       - uploads:/app/storage/uploads
-    # Rqeim Cloud swaps a deploy in only once the new version answers here: no downtime. The
+    # The app keeps files on volumes, so a deploy stops the old version before the new one starts:
+    # a few seconds without answers. The new version takes visitors once it answers here; the
     # start period covers the migrations that run before the server starts.
     healthcheck:
       test:
@@ -40,25 +39,7 @@ services:
       timeout: 5s
       start_period: 120s
       retries: 3
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    image: postgres:18
-    environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
-      POSTGRES_DB: app
-    volumes:
-      # PostgreSQL 18+ keeps its data under a versioned folder inside this path.
-      - pgdata:/var/lib/postgresql
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U app -d app']
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
 volumes:
-  pgdata:
+  data:
   uploads:

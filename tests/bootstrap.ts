@@ -13,8 +13,9 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import type { PostgreConfig } from '@adonisjs/lucid/types/database'
 
 /**
- * Imported by `bin/test.ts`. Tests run against `<DB_DATABASE>_test` (config/database.ts) on the
- * same server, created here on first run, so the app's own data is never touched.
+ * Imported by `bin/test.ts`. Tests run against their own database (config/database.ts): a file
+ * under tmp/ on SQLite, or `<DB_DATABASE>_test` on the same PostgreSQL server, created here on
+ * first run. The app's own data is never touched.
  */
 export const plugins: Config['plugins'] = [
   assert(),
@@ -28,7 +29,9 @@ export const plugins: Config['plugins'] = [
 ]
 
 async function createTestDatabase() {
-  const config = app.config.get<PostgreConfig>('database.connections.postgres')
+  // SQLite creates its file on first use.
+  if (db.connection().dialect.name !== 'postgres') return
+  const config = app.config.get<PostgreConfig>('database.connections.pg')
   const name = (config.connection as { database: string }).database
   // A short-lived connection to the server's own `postgres` database, to create the test one.
   db.manager.add('setup', {

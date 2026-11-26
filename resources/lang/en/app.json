@@ -61,7 +61,7 @@
       },
       "four": {
         "title": "Automatic backups",
-        "body": "PostgreSQL is backed up daily, and you can restore to a new copy without deleting anything."
+        "body": "The database is backed up daily, and you can restore to a new copy without deleting anything."
       }
     },
     "stack": {

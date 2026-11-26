@@ -6,6 +6,7 @@ import { roleNames } from '#services/roles'
 import { referenceOf } from '#services/error_log'
 import { revokeSessions } from '#services/sessions'
 import { operation, OperationError } from '#operations/operation'
+import { dbTime } from '#services/db_time'
 
 const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
 
@@ -105,7 +106,7 @@ export const resolveError = operation({
   async run(_, { id }) {
     const found = await db.from('error_logs').where('id', id).first()
     if (!found) throw new OperationError('not_found', 'No error with that id.')
-    await db.from('error_logs').where('id', id).update({ resolved_at: new Date() })
+    await db.from('error_logs').where('id', id).update({ resolved_at: dbTime() })
     return { id }
   },
 })

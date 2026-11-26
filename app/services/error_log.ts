@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import logger from '@adonisjs/core/services/logger'
+import { dbTime } from '#services/db_time'
 
 /** Where an error came from. Each one is a door the fix loop reads from /admin/errors and MCP. */
 export type ErrorSource = 'server' | 'api' | 'mcp' | 'client' | 'job' | 'csp'
@@ -61,15 +62,25 @@ export async function recordError(entry: ErrorEntry): Promise<string | null> {
     await db.rawQuery(
       `INSERT INTO error_logs
          (fingerprint, source, level, message, stack, url, user_id, count, first_seen_at, last_seen_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 1, now(), now())
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
        ON CONFLICT (fingerprint) DO UPDATE SET
          count = error_logs.count + 1,
-         last_seen_at = now(),
+         last_seen_at = EXCLUDED.last_seen_at,
          resolved_at = NULL,
          stack = EXCLUDED.stack,
          url = EXCLUDED.url,
          user_id = EXCLUDED.user_id`,
-      [fingerprint, entry.source, level, message, stack, url, entry.userId ?? null]
+      [
+        fingerprint,
+        entry.source,
+        level,
+        message,
+        stack,
+        url,
+        entry.userId ?? null,
+        dbTime(),
+        dbTime(),
+      ]
     )
     return referenceOf(fingerprint)
   } catch (error) {

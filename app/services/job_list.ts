@@ -1,6 +1,7 @@
 import db from '@adonisjs/lucid/services/db'
 import { sendWhatsApp } from '#services/whatsapp'
 import { type MailPayload, sendMail } from '#services/mail'
+import { dbTime } from '#services/db_time'
 
 type Job<Payload> = {
   run(payload: Payload): Promise<void>
@@ -9,7 +10,7 @@ type Job<Payload> = {
   /** Seconds between runs for a job that repeats; it then runs on its own, forever. */
   every?: number
 }
-const daysAgo = (count: number) => new Date(Date.now() - count * 24 * 60 * 60 * 1000)
+const daysAgo = (count: number) => dbTime(new Date(Date.now() - count * 24 * 60 * 60 * 1000))
 
 const job = <Payload>(definition: Job<Payload>) => definition
 

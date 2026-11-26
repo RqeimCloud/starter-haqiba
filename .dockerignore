@@ -4,3 +4,5 @@ tmp
 .env
 .git
 public/assets
+# Local development's database and uploads
+storage

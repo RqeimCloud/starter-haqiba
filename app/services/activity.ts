@@ -1,5 +1,6 @@
 import db from '@adonisjs/lucid/services/db'
 import logger from '@adonisjs/core/services/logger'
+import { dbTime } from '#services/db_time'
 
 /** The door an action came through: the dashboard, `/api/v1`, or `/mcp` (an agent). */
 export type Door = 'web' | 'api' | 'mcp'
@@ -20,7 +21,7 @@ export async function recordActivity(entry: {
       door: entry.door,
       action: entry.action,
       subject: entry.subject?.slice(0, 200) ?? null,
-      created_at: new Date(),
+      created_at: dbTime(),
     })
   } catch (error) {
     logger.warn({ err: error, action: entry.action }, 'could not record activity')

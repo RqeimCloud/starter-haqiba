@@ -1,6 +1,6 @@
 # Working on this app
 
-An AdonisJS 7 monolith with PostgreSQL, run by Rqeim Cloud from `compose.yaml`. Server, pages and
+An AdonisJS 7 monolith with SQLite (PostgreSQL when it grows), run by Rqeim Cloud from `compose.yaml`. Server, pages and
 database live in this repository and ship together in one deploy. Use the stack below as it is:
 it was chosen because it is fast, safe, and well known to models, so stay inside it for the best
 and safest results. Do not add a second framework, UI kit, router, state library, or HTTP client.
@@ -39,16 +39,16 @@ built; the docs win for what an API is called. Read the code already here first:
 
 ## The stack (required)
 
-| Layer       | Use                                                  | Where                                              |
-| ----------- | ---------------------------------------------------- | -------------------------------------------------- |
-| Server      | AdonisJS 7, Lucid, VineJS, `@adonisjs/auth`, i18n    | `app/`, `start/`, `config/`                        |
-| Pages       | **Inertia 3 + Vue 3.5** (`<script setup lang="ts">`) | `inertia/pages/`                                   |
-| Components  | **shadcn-vue** on Reka UI, Tailwind CSS 4            | `inertia/components/ui/`                           |
-| Composables | **VueUse** before writing your own                   | `@vueuse/core`                                     |
-| Motion      | **motion-v** (`motion.*`, `AnimatePresence`)         | wrap pages in `MotionConfig reduced-motion="user"` |
-| Icons       | `@lucide/vue`                                        |                                                    |
-| Tooling     | Vite 8, Oxlint, Oxfmt, TypeScript 6, `vue-tsc`       | `.oxlintrc.json`, `.oxfmtrc.json`                  |
-| Database    | PostgreSQL 18 (`db:5432`)                            | `database/migrations/`                             |
+| Layer       | Use                                                                          | Where                                              |
+| ----------- | ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| Server      | AdonisJS 7, Lucid, VineJS, `@adonisjs/auth`, i18n                            | `app/`, `start/`, `config/`                        |
+| Pages       | **Inertia 3 + Vue 3.5** (`<script setup lang="ts">`)                         | `inertia/pages/`                                   |
+| Components  | **shadcn-vue** on Reka UI, Tailwind CSS 4                                    | `inertia/components/ui/`                           |
+| Composables | **VueUse** before writing your own                                           | `@vueuse/core`                                     |
+| Motion      | **motion-v** (`motion.*`, `AnimatePresence`)                                 | wrap pages in `MotionConfig reduced-motion="user"` |
+| Icons       | `@lucide/vue`                                                                |                                                    |
+| Tooling     | Vite 8, Oxlint, Oxfmt, TypeScript 6, `vue-tsc`                               | `.oxlintrc.json`, `.oxfmtrc.json`                  |
+| Database    | SQLite (`DB_FILE` on the `data` volume); PostgreSQL 18 by `DB_CONNECTION=pg` | `database/migrations/`                             |
 
 Client libraries are `devDependencies`: Vite bundles them, so the production image stays small.
 Server libraries are `dependencies`.
@@ -294,6 +294,48 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   owner's "Download my data" stays complete.
 - Files that must persist go on a named volume in `compose.yaml`; anything else is gone at the
   next deploy.
+- **One code base for both databases.** Use Lucid models and the query builder; write a time that
+  does not go through a model with `dbTime()` (`app/services/db_time.ts`), never `new Date()` or
+  SQL `now()`. Raw SQL only when both SQLite and PostgreSQL run it (`ON CONFLICT … DO UPDATE` does;
+  `now()`, `::jsonb`, `ILIKE`, `FOR UPDATE SKIP LOCKED` do not). A JSON column comes back parsed on
+  PostgreSQL and as text on SQLite.
+- **SQLite or PostgreSQL.** SQLite (the default) is one file: nothing else to run, and Rqeim backs
+  it up daily as a consistent copy. Its limits: the app keeps it on a volume, so a deploy stops the
+  old version before the new one starts (a few seconds without answers), and every write waits its
+  turn. Choose PostgreSQL **at the start** when the owner expects much data, many people writing
+  at once, or deploys with no pause at all; moving later works (below) but costs a copy and a test.
+
+## Moving to PostgreSQL
+
+Do it in a copy first, with production's data as it is, and publish only when the app works there
+(`finish_task`, with the owner's permission). One commit:
+
+1. Add the `postgres` service from Rqeim's services (`add_environment_service`, key `postgres`): it
+   runs on the data machine, backed up daily, readable by the agent's read-only query.
+2. In `app`'s environment set `DB_CONNECTION: pg`, `DB_HOST: postgres`, `DB_PORT: '5432'`,
+   `DB_USER: app`, `DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}`, `DB_DATABASE: app`.
+3. Add a service that runs once, before `app`, and copies the SQLite file into PostgreSQL. It does
+   nothing once it has succeeded (the marker file), so a restart never copies twice:
+
+   ```yaml
+   move-to-postgres:
+     image: ghcr.io/dimitri/pgloader:3.6.9
+     restart: 'no'
+     environment:
+       DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+     volumes:
+       - data:/data
+     entrypoint: ['sh', '-c']
+     command:
+       - test -f /data/.moved-to-postgres || (pgloader sqlite:///data/app.sqlite "postgresql://app:$$DB_PASSWORD@postgres:5432/app" && touch /data/.moved-to-postgres)
+   ```
+
+The deploy stops the old version first (the volume), so nothing writes while the copy runs; the
+pause lasts as long as the copy. Check the app in the copy: sign in, read a few rows, compare the
+row counts of the main tables with `query_production_database`. The SQLite file is never changed:
+if anything is wrong in production, `rollback_project` brings the app back on it. Once production
+runs well on PostgreSQL, a second commit removes `move-to-postgres` and `DB_FILE`; the `data` volume
+is deleted only with the owner's permission.
 
 ## Workers
 
@@ -351,8 +393,8 @@ In `app`'s environment add `GOWA_URL: http://gowa:3000` and
 Japa, in `tests/unit` (no database) and `tests/functional` (HTTP, Inertia, `/api/v1`, `/mcp`,
 the logs, accounts, files and jobs). `bin/test.ts` fixes the answers a machine's `.env` could
 change: `admin@example.com` is the one admin, and there is no email and no WhatsApp.
-`node ace test` runs them against `<DB_DATABASE>_test` on the same server: it is created and
-migrated on the first run, and each functional test runs in a transaction that is rolled back, so
+`node ace test` runs them against their own database (`tmp/test.sqlite`, or `<DB_DATABASE>_test`
+on the same PostgreSQL server): it is created and migrated on the first run, and each functional test runs in a transaction that is rolled back, so
 the app's data is never touched. Run them in a copy, never in production.
 
 - A new operation gets a functional test through `/api/v1`; the unit suite already checks its
