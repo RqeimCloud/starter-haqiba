@@ -2,6 +2,8 @@
 # An exact Node version: a moving tag changes the base under the layer cache and rebuilds every step.
 FROM node:24.22.1-alpine AS deps
 WORKDIR /app
+# better-sqlite3 compiles from source when no prebuilt binary matches this Node; only this stage has the tools.
+RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
