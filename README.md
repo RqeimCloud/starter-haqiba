@@ -1,5 +1,6 @@
 # Web app
 
+**First visit installs it:** a database with no account shows `/setup` and nothing else; the first account it creates is the owner (role `admin`) and is signed in at the dashboard. Every template made from this one inherits that screen.
 For an app where people sign up and keep their data: AdonisJS with SQLite (PostgreSQL when it grows), ready to deploy, with a bilingual landing page, sign-in and accounts, a dashboard with role-based admin, a job queue, and an API and MCP.
 
 A Rqeim Cloud template: an AdonisJS 7 monolith with Inertia 3 + Vue, shadcn-vue (RTL and LTR),
