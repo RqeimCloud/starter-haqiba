@@ -239,14 +239,13 @@
   },
   "legal": {
     "updated": "Last updated: {date}",
-    "draft": "Template text: replace it with your own before you launch.",
     "privacy": {
       "title": "Privacy policy",
-      "body": "We collect the details you give us when you create an account (your name and email) and what you save in the app, such as notes and files.\n\nWe use them only to run the service for you: to sign you in, to show you your data, and to send account emails such as password resets.\n\nWe do not sell your data. It is stored on our servers and backed up daily; files and notes you delete are removed from the app and leave the backups within their retention period.\n\nTo get a copy of your data or to delete your account, contact us."
+      "body": "We collect what you give us when you create the account (your name and email) and what you keep in the app (notes, files, drafts), plus what the service needs technically to run and stay safe (sign-in times, the network address in error logs).\n\nWe use it only to run the service for you: signing you in, showing your data, sending account messages such as password reset and email confirmation, and diagnosing faults. We do not sell your data, use it for advertising, or share it except with the hosting and email providers the service needs, or where the law requires it.\n\nData is kept on the hosting provider’s servers and backed up periodically. What you delete leaves the app and leaves the backups within their retention period. Your language and appearance preference stays in your browser alone.\n\nYou may see, correct and delete your data: export it or delete the account from the settings page, or contact us. When this policy changes the date at the top is updated, and a substantive change is announced before it applies."
     },
     "terms": {
       "title": "Terms of use",
-      "body": "By using this app you agree to use it lawfully and not to try to reach other users’ data or disrupt the service.\n\nYou own what you upload and write. You are responsible for keeping your password and access tokens safe.\n\nWe may change or stop parts of the service, and we will tell you in advance when a change affects your data.\n\nThe service is provided as it is. Contact us with any question about these terms."
+      "body": "By using this app you agree to use it lawfully and not to reach other people’s data, disrupt the service, or go beyond your account’s limits.\n\nWhat you upload and write is yours; you are responsible for keeping your password and access keys safe, for the accuracy of what you publish, and for the rights of others in it. We grant you the right to use the service itself; the app may not be copied or resold.\n\nWe work to keep the service available, and may change or stop parts of it, telling you in advance when a change touches your data. Backups are a continuity measure, not a substitute for your own copy.\n\nThe service is provided as is, and liability is limited to what the law requires. These terms are governed by the laws of the Kingdom of Saudi Arabia; contact us with any question."
     }
   },
   "settings": {

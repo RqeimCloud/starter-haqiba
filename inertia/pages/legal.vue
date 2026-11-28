@@ -16,7 +16,6 @@ const paragraphs = computed(() => t(`legal.${props.page}.body`).split('\n\n'))
     <Head :title="t(`legal.${page}.title`)" />
     <article class="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <h1 class="text-3xl font-semibold tracking-tight">{{ t(`legal.${page}.title`) }}</h1>
-      <p class="text-muted-foreground mt-2 text-sm">{{ t('legal.draft') }}</p>
       <div class="mt-8 grid gap-4 leading-relaxed">
         <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
       </div>
