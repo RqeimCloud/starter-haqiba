@@ -24,5 +24,6 @@ declare module '@adonisjs/inertia/types' {
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
     'home': ExtractProps<(typeof import('../../inertia/pages/home.vue'))['default']>
     'legal': ExtractProps<(typeof import('../../inertia/pages/legal.vue'))['default']>
+    'setup': ExtractProps<(typeof import('../../inertia/pages/setup.vue'))['default']>
   }
 }

@@ -8,12 +8,14 @@ test.group('auth', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
   test('a guest is sent from /dashboard to sign in', async ({ client }) => {
+    await User.create({ email: 'installed@example.com', password })
     const response = await client.get('/dashboard').redirects(0)
     response.assertStatus(302)
     response.assertHeader('location', '/auth/login')
   })
 
   test('signing up opens the dashboard', async ({ client, assert }) => {
+    await User.create({ email: 'installed@example.com', password })
     const response = await client
       .post('/auth/signup')
       .form({
@@ -43,6 +45,7 @@ test.group('auth', (group) => {
   })
 
   test('a form without the CSRF token is refused', async ({ client }) => {
+    await User.create({ email: 'installed@example.com', password })
     const response = await client
       .post('/auth/login')
       .form({ email: 'omar@example.com', password })

@@ -282,5 +282,16 @@
   "offline": {
     "title": "You are offline; the pages you opened still work.",
     "retry": "Try again"
+  },
+  "setup": {
+    "title": "Install the app",
+    "lead": "There is no account yet. Create the owner account and the app is ready.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "submit": "Create the account and start",
+    "done": "Installed. Welcome.",
+    "note": "This account is the first owner; it can add people and change roles afterwards."
   }
 }

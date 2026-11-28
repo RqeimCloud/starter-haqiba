@@ -53,6 +53,15 @@ built; the docs win for what an API is called. Read the code already here first:
 Client libraries are `devDependencies`: Vite bundles them, so the production image stays small.
 Server libraries are `dependencies`.
 
+## A new app installs itself
+
+A database with no user is an app nobody owns yet, so every page goes to `/setup` (the setup
+middleware) and the only screen is the installation form: the owner's name, email and password.
+That first account is created with the `admin` role, signed in, and sent to `/dashboard`; from
+then on `/setup` redirects to sign-in and the app behaves normally. Nothing is seeded into a new
+app except what its own seeder adds, so the installation screen never shows demo accounts.
+`ADMIN_EMAILS` still marks untouchable owners when a deployment sets it.
+
 ## Inertia is the only way to render a page
 
 - Every screen is an Inertia page: a controller action returns `inertia.render('<area>/<page>',

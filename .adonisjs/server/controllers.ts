@@ -17,5 +17,6 @@ export const controllers = {
   Seo: () => import('#controllers/seo_controller'),
   Session: () => import('#controllers/session_controller'),
   Settings: () => import('#controllers/settings_controller'),
+  Setup: () => import('#controllers/setup_controller'),
   Tokens: () => import('#controllers/tokens_controller'),
 }

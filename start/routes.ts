@@ -16,6 +16,12 @@ import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 import { apiThrottle, authThrottle, reportThrottle } from '#start/limiter'
 
+const Setup = () => import('#controllers/setup_controller')
+
+/** The installation screen: the only page a database with no account can reach. */
+router.get('/setup', [Setup, 'show']).as('setup')
+router.post('/setup', [Setup, 'store'])
+
 router.on('/').renderInertia('home', {}).as('home')
 router.on('/privacy').renderInertia('legal', { page: 'privacy' }).as('privacy')
 router.on('/terms').renderInertia('legal', { page: 'terms' }).as('terms')

@@ -18,6 +18,8 @@ server.use([
 ])
 
 router.use([
+  // First: an app with no account shows only its installation screen.
+  () => import('#middleware/setup_middleware'),
   () => import('@adonisjs/core/bodyparser_middleware'),
   () => import('#middleware/detect_user_locale_middleware'),
   () => import('@adonisjs/session/session_middleware'),
