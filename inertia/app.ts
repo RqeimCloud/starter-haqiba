@@ -51,8 +51,11 @@ createInertiaApp({
   progress: { color: 'var(--ring)', delay: 150 },
 })
 
-/** The server renders `lang`/`dir` once; keep them right after a language switch. */
-router.on('navigate', (event) => {
+/**
+ * The server renders `lang`/`dir` once, so a client-side visit keeps the first language's
+ * direction: set them from the page props on every finished visit (Inertia v3 has no `navigate`).
+ */
+router.on('success', (event) => {
   const locale = event.detail.page.props.locale as Locale
   document.documentElement.lang = locale
   document.documentElement.dir = directionOf(locale)
