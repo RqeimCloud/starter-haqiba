@@ -17,6 +17,7 @@ type Remembered = Pick<Page, 'component' | 'props'>
 
 const pages = new Map<string, Remembered>()
 let viewer: unknown
+let language: unknown
 
 /** The phone shell's breakpoint: the bottom bar shows below `lg`. */
 export const PHONE_QUERY = '(max-width: 1023px)'
@@ -34,6 +35,14 @@ function remember(page: Page) {
   const user = (page.props.user as { id?: unknown } | null | undefined)?.id ?? null
   if (user !== viewer) pages.clear()
   viewer = user
+  // A page remembered in the other language would paint in it, then flip when its request
+  // lands: a new language forgets every remembered and prefetched page.
+  const locale = page.props.locale
+  if (language !== undefined && locale !== language) {
+    pages.clear()
+    router.flushAll()
+  }
+  language = locale
   pages.set(keyOf(page.url), { component: page.component, props: page.props })
 }
 

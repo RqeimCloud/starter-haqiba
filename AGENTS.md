@@ -93,11 +93,15 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
 ## Fast navigation, data from the server
 
 - **One shell, the one Rqeim Account and Rqeim Cloud use** (`inertia/layouts/app.vue`,
-  `inertia/components/app_navigation.vue`): from `lg` up an icon rail on the inline start (the
-  mark, the destinations, language/theme/sign-out at its foot) beside the page in one floating
+  `inertia/components/app_navigation.vue`): from `lg` up a top bar above the page (the mark, the
+  destinations, language/theme/sign-out) while there are at most `TOP_BAR_MAX` (5) destinations,
+  and an icon rail on the inline start once there are more, beside the page in one floating
   card; below `lg` the page alone and a bottom bar of four destinations plus «المزيد», a sheet
-  with every destination and the same controls. Add a destination to `items` in the layout only.
-- Links prefetch: `prefetch` (hover) on the rail, `prefetch="mount"` in the phone bar. On a phone
+  with every destination and the same controls. Add a destination to `items` in the layout only;
+  the shell picks the bar or the rail by their count.
+- Changing the language forgets every remembered and prefetched page, so no page paints in the
+  old language before its request lands.
+- Links prefetch: `prefetch` (hover) on the bar and the rail, `prefetch="mount"` in the phone bar. On a phone
   every page this window has seen (visited or prefetched) is painted from memory at once and the
   same visit's request replaces its props (`inertia/lib/instant_navigation.ts`, an Inertia instant
   visit); offline it simply stays, with a banner. Memory only: pages are `no-store` (Inertia
