@@ -47,7 +47,7 @@ built; the docs win for what an API is called. Read the code already here first:
 | Composables | **VueUse** before writing your own                                           | `@vueuse/core`                                     |
 | Motion      | **motion-v** (`motion.*`, `AnimatePresence`)                                 | wrap pages in `MotionConfig reduced-motion="user"` |
 | Icons       | `@lucide/vue`                                                                |                                                    |
-| Tooling     | Vite 8, Oxlint, Oxfmt, TypeScript 6, `vue-tsc`                               | `.oxlintrc.json`, `.oxfmtrc.json`                  |
+| Tooling     | Vite 8 (Vite+), Oxlint, Oxfmt, TypeScript 6, `vue-tsc`                       | `vite.config.ts` (`lint`/`fmt`)                    |
 | Database    | SQLite (`DB_FILE` on the `data` volume); PostgreSQL 18 by `DB_CONNECTION=pg` | `database/migrations/`                             |
 
 Client libraries are `devDependencies`: Vite bundles them, so the production image stays small.
