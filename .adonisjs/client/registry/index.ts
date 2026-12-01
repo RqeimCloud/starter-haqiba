@@ -51,7 +51,7 @@ const routes = {
     types: placeholder as Registry['health']['types'],
   },
   'locale.update': {
-    methods: ["POST"],
+    methods: ["GET","HEAD"],
     pattern: '/locale/:locale',
     tokens: [[0,"locale"],[1,"locale"]],
     types: placeholder as Registry['locale.update']['types'],

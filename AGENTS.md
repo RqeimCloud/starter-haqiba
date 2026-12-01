@@ -99,8 +99,8 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   card; below `lg` the page alone and a bottom bar of four destinations plus «المزيد», a sheet
   with every destination and the same controls. Add a destination to `items` in the layout only;
   the shell picks the bar or the rail by their count.
-- Changing the language forgets every remembered and prefetched page, so no page paints in the
-  old language before its request lands.
+- Changing the language is a plain link (`GET /locale/:locale`), so the browser reloads the page
+  whole: nothing remembered or prefetched in the old language survives.
 - Links prefetch: `prefetch` (hover) on the bar and the rail, `prefetch="mount"` in the phone bar. On a phone
   every page this window has seen (visited or prefetched) is painted from memory at once and the
   same visit's request replaces its props (`inertia/lib/instant_navigation.ts`, an Inertia instant
