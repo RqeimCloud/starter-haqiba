@@ -66,46 +66,18 @@ async function claim(): Promise<Claimed | undefined> {
   return { ...job, payload, attempts: job.attempts + 1 }
 }
 
-/** Repeating jobs exist once each; the first loop to start adds the missing ones. */
-async function ensureRepeating() {
-  for (const [name, definition] of Object.entries(jobList)) {
-    if (!('every' in definition)) continue
-    const queued = await db.from('jobs').where('name', name).whereNull('failed_at').first()
-    if (queued) continue
-    await db.table('jobs').insert({
-      name,
-      payload: '{}',
-      max_attempts: definition.maxAttempts ?? 5,
-      run_at: dbTime(),
-      created_at: dbTime(),
-    })
-  }
-}
-
 /** Runs one due job. False when there was none. */
 export async function runOne() {
   const claimed = await claim()
   if (!claimed) return false
   const definition = jobList[claimed.name as JobName] as
-    | { run(payload: unknown): Promise<void>; every?: number }
+    | { run(payload: unknown): Promise<void> }
     | undefined
 
   try {
     if (!definition) throw new Error(`No job named ${claimed.name} in app/services/job_list.ts`)
     await definition.run(claimed.payload)
-    if (definition.every) {
-      await db
-        .from('jobs')
-        .where('id', claimed.id)
-        .update({
-          run_at: dbTime(new Date(Date.now() + definition.every * 1000)),
-          attempts: 0,
-          locked_at: null,
-          last_error: null,
-        })
-    } else {
-      await db.from('jobs').where('id', claimed.id).delete()
-    }
+    await db.from('jobs').where('id', claimed.id).delete()
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error))
     const last = !definition || claimed.attempts >= claimed.max_attempts
@@ -138,17 +110,13 @@ export async function runOne() {
 
 /**
  * Runs due jobs until `signal` aborts: inside the web server by default (start/jobs.ts), or as
- * its own service with `node ace jobs:work`. Several loops on several machines are safe.
+ * its own service with `node ace jobs:work`. Several loops on several machines are safe. It runs
+ * what was queued, never a schedule: periodic work is a scheduled service in compose.yaml.
  */
 export async function work(signal: AbortSignal) {
-  let ready = false
   while (!signal.aborted) {
     let busy = false
     try {
-      if (!ready) {
-        await ensureRepeating()
-        ready = true
-      }
       busy = await runOne()
     } catch (error) {
       // The database is away, or the tables are not migrated yet: wait and try again.

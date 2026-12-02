@@ -244,8 +244,19 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   service) goes through the queue: `dispatch('send_email', payload)` from
   `app/services/jobs.ts`. Add a job to `app/services/job_list.ts`. It is stored in the `jobs`
   table first, retried with growing delays (5 attempts), and kept with `failed_at` and
-  `last_error` when it gives up. A job may run twice, so make it safe to repeat. A job with
-  `every` repeats on its own (like `prune_logs`); use that instead of a timer.
+  `last_error` when it gives up. A job may run twice, so make it safe to repeat. The queue runs
+  only what was queued; it never repeats anything on its own.
+- **Periodic work is never scheduled inside the app** (no `node-cron`, no `setInterval`, no
+  repeating job): the process restarts on every deploy and sleeps when Rqeim Cloud stops the app
+  while idle, and Rqeim neither sees nor records what runs inside it. Two places instead:
+  - Housekeeping that may wait (pruning old logs, `app/services/housekeeping.ts`) runs once each
+    time the server starts (`start/jobs.ts`): every deploy, and every wake.
+  - Work that must happen at a set time (a nightly report, a reminder) is a compose service with
+    `x-rqeim: { schedule: '0 3 * * *' }` and its own `command` (an ace command). It shares the
+    database: on SQLite it must mount the `data` volume, and a service sharing the app's disk keeps
+    «stop when idle» from turning on; move to PostgreSQL first if the app should sleep.
+- While the app sleeps («stop when idle»), queued jobs and their retries wait for the next visit.
+  Work that cannot wait needs a worker service (below) on PostgreSQL.
 - The queue runs inside the web server (`start/jobs.ts`), so one service is enough. Only when
   jobs get CPU-heavy, set `JOBS_IN_PROCESS=false` and add a second service running
   `node ace jobs:work` (see Workers). Several loops on several machines are safe.
@@ -369,7 +380,7 @@ is deleted only with the owner's permission.
 
   It has no `ports`, so it never takes visitors. Each service with `build:` is built separately
   on every deploy, so a second one doubles the build: do it only when needed. Repeating work is a
-  job with `every`, not a timer and not a second service.
+  scheduled service (Jobs, above), never a timer.
 
 ## WhatsApp: gowa on the internal network
 
