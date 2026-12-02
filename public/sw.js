@@ -50,8 +50,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   // Only a top-level page load; nothing else is intercepted or stored.
   if (request.method !== 'GET' || request.mode !== 'navigate') return
+  // Options make a new request, which would carry this worker's address as its Referer and
+  // send a «back» redirect (the language switch) to /sw.js: the page's own referrer is kept.
   event.respondWith(
-    fetch(request, { cache: 'no-store' }).catch(
+    fetch(request, { cache: 'no-store', referrer: request.referrer }).catch(
       () =>
         new Response(OFFLINE_PAGE, {
           headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
