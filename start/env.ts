@@ -3,8 +3,9 @@
 | Environment variables
 |--------------------------------------------------------------------------
 |
-| Every variable the app reads is declared here and validated at boot. On Rqeim the values come
-| from compose.yaml and the project's variables; `.env` is for local development only.
+| Every variable the app reads is declared here and validated at boot. A setting has its default
+| in the code; on Rqeim, compose.yaml gives only what wires the app to the platform, and the
+| project's variables the rest. `.env` is for local development only.
 |
 */
 
@@ -13,9 +14,10 @@ import { Env } from '@adonisjs/core/env'
 export default await Env.create(new URL('../', import.meta.url), {
   // Node
   NODE_ENV: Env.schema.enum(['development', 'production', 'test'] as const),
-  PORT: Env.schema.number(),
-  HOST: Env.schema.string({ format: 'host' }),
-  LOG_LEVEL: Env.schema.string(),
+  // The server listens on 0.0.0.0:3333 unless these say otherwise (AdonisJS's own defaults).
+  PORT: Env.schema.number.optional(),
+  HOST: Env.schema.string.optional({ format: 'host' }),
+  LOG_LEVEL: Env.schema.string.optional(),
 
   // App
   APP_KEY: Env.schema.secret(),
@@ -25,7 +27,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   ADMIN_EMAILS: Env.schema.string.optional(),
 
   // Session
-  SESSION_DRIVER: Env.schema.enum(['cookie', 'memory'] as const),
+  SESSION_DRIVER: Env.schema.enum.optional(['cookie', 'memory'] as const),
 
   // Database: SQLite in one file unless DB_CONNECTION is pg (then the DB_HOST… values below)
   DB_CONNECTION: Env.schema.enum.optional(['sqlite', 'pg'] as const),
@@ -37,7 +39,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_DATABASE: Env.schema.string.optional(),
 
   // Rate limiting
-  LIMITER_STORE: Env.schema.enum(['memory'] as const),
+  LIMITER_STORE: Env.schema.enum.optional(['memory'] as const),
 
   // Jobs run inside the web server unless this is false (then: `node ace jobs:work`)
   JOBS_IN_PROCESS: Env.schema.boolean.optional(),

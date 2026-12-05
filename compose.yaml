@@ -1,6 +1,9 @@
-# One application with its SQLite database in a file. Rqeim runs it as is; every SERVICE_* value
-# is generated once per environment and kept secret. Project variables (set in Rqeim) win over
-# the values here; put real secrets there (SMTP_*, MAIL_FROM_ADDRESS, ADMIN_EMAILS, GOWA_*).
+# One application with its SQLite database in a file. This file is the run recipe and nothing
+# else (a Rqeim platform rule): services, ports, disks, health check, and only the variables
+# that wire the app to the platform. The app's own settings have defaults in the code and the
+# image (start/env.ts, Dockerfile); a secret is never written here: a generated one is a
+# ${SERVICE_…} reference Rqeim fills once per environment and keeps encrypted, and every other
+# value that differs per owner (SMTP_*, ADMIN_EMAILS, GOWA_*…) is a project variable in Rqeim.
 # Queued jobs run inside `app` (start/jobs.ts). To move to PostgreSQL, see AGENTS.md.
 services:
   app:
@@ -8,17 +11,8 @@ services:
     ports:
       - '3333'
     environment:
-      TZ: UTC
-      HOST: 0.0.0.0
-      PORT: '3333'
-      LOG_LEVEL: info
-      NODE_ENV: production
       APP_KEY: ${SERVICE_PASSWORD_64_APPKEY}
       APP_URL: ${RQEIM_PUBLIC_URL}
-      SESSION_DRIVER: cookie
-      LIMITER_STORE: memory
-      DB_FILE: /app/storage/data/app.sqlite
-      UPLOADS_DIR: /app/storage/uploads
     volumes:
       # The database and uploaded files: kept across deploys and archived daily by Rqeim (the
       # database file as a consistent copy, taken while the app writes).

@@ -187,6 +187,11 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   take the address from `clientIp` there, never from `X-Forwarded-For`.
 - Secrets never go in the repository or in `compose.yaml`: add them as the project's variables in
   Rqeim and declare them in `start/env.ts`. Never log or render a secret or a token.
+- `compose.yaml` is the run recipe only (a Rqeim platform rule): services, ports, disks, health
+  check, and the few variables that wire the app to the platform (`APP_KEY` from a generated
+  `${SERVICE_…}`, `APP_URL` from `${RQEIM_PUBLIC_URL}`, a service's internal address). A new
+  setting gets its default in the code (`env.get('NAME', default)`, optional in `start/env.ts`);
+  a value that differs per owner is a project variable in Rqeim, never a line in the file.
 
 ## Roles and permissions
 

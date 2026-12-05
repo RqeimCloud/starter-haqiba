@@ -7,7 +7,7 @@ import { defineConfig, stores } from '@adonisjs/limiter'
  * store when you need limits that survive a restart.
  */
 const limiterConfig = defineConfig({
-  default: env.get('LIMITER_STORE'),
+  default: env.get('LIMITER_STORE', 'memory'),
   stores: {
     memory: stores.memory({}),
   },

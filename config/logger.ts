@@ -23,7 +23,7 @@ const loggerConfig = defineConfig({
       /**
        * Minimum level to output (trace, debug, info, warn, error, fatal).
        */
-      level: env.get('LOG_LEVEL'),
+      level: env.get('LOG_LEVEL', 'info'),
 
       /**
        * Configure where logs are written.
