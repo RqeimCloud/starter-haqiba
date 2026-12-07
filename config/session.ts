@@ -41,14 +41,14 @@ const sessionConfig = defineConfig({
     httpOnly: true,
 
     /**
-     * Send cookies only over HTTPS in production.
+     * Production: HTTPS only, sent on same-site requests. Development: the app also runs inside
+     * Rqeim Agent's live preview (a frame on another site), where a Lax cookie is never sent, so
+     * it is cross-site but Partitioned: kept apart per top-level site, never shared with others.
+     * Browsers treat localhost as secure, so local development keeps working.
      */
-    secure: app.inProduction,
-
-    /**
-     * Cross-site policy for cookie sending.
-     */
-    sameSite: 'lax',
+    secure: app.inProduction || app.inDev,
+    sameSite: app.inDev ? 'none' : 'lax',
+    partitioned: app.inDev,
   },
 
   /**

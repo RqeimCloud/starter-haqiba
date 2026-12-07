@@ -40,6 +40,8 @@ const shieldConfig = defineConfig({
       return url.startsWith('/api/') || url === '/mcp' || url === '/csp-report'
     },
     enableXsrfCookie: true,
+    // The XSRF cookie must reach the app inside Rqeim Agent's live preview too (config/session.ts).
+    cookieOptions: app.inDev ? { secure: true, sameSite: 'none', partitioned: true } : {},
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
   },
 
