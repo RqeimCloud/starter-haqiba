@@ -1,0 +1,42 @@
+# Recipe: one complete feature in this template
+
+Rqeim gives this file to the agent working in an app made from this template, read at the
+template commit the app was made from. `AGENTS.md` holds the full rules; this is the path a
+change takes. The notes feature is the worked example: copy its shape.
+
+## The path, in order (the notes feature)
+
+1. **Table:** `node ace make:migration <name>`, like
+   `database/migrations/1800000000003_create_notes_table.ts`. A row that belongs to a person has
+   `user_id` → `users.id` with `ON DELETE CASCADE` and an index on `(user_id, id)`. Add only;
+   never rename or drop in the same release.
+2. **Model:** `app/models/note.ts`. Times through the model, or `dbTime()`, never `new Date()`.
+3. **Operation:** `app/operations/notes.ts`. One `operation()` per action, named `verb_noun`, with
+   `risk`, `method`, `path` and a VineJS input whose every field is bounded and has
+   `.meta({ description })`. Every query is scoped to `user.id`; a missing row is
+   `OperationError('not_found')`. Return a plain object (`present`), never a model.
+4. **Register it:** add it to `app/operations/index.ts`. That alone opens `/api/v1` and `/mcp`.
+5. **Web door:** a controller action that calls `perform(op, user, input, 'web')`
+   (`app/controllers/dashboard_controller.ts`), validates with `op.input`, flashes an `i18n.t(...)`
+   message and redirects back. Routes go in `start/routes.ts` under their area's prefix and
+   middleware, with a name.
+6. **Page:** `inertia/pages/<area>/<page>.vue` with `defineProps<{...}>()`, the area's layout, and
+   `Form`/`Link` from `@adonisjs/inertia/vue` by route name. Components from
+   `inertia/components/ui/`. No `fetch` for the page's own data.
+7. **Text:** every string in both `resources/lang/ar/app.json` and `resources/lang/en/app.json`.
+   Arabic is RTL: logical properties (`ms-`, `pe-`, `start`), never `left`/`right`.
+8. **Personal data:** add the table to `SettingsController.export`
+   (`app/controllers/settings_controller.ts`).
+9. **Sample data:** extend `database/seeders/main_seeder.ts` so a fresh copy shows it.
+10. **Tests:** in `tests/functional/api.spec.ts` style: create and list through `/api/v1` with
+    `.bearerToken()`, 422 for bad input, and another user's id answers 404.
+11. **Generate and check:** `node ace codegen` (commit `.adonisjs/`), then `npm run typecheck`,
+    `npm run lint`, `npm run format`, `node ace test`, all in the copy.
+
+## Mistakes to avoid
+
+- A page that loads its own data from a JSON route instead of controller props.
+- An operation added to its file but not to `app/operations/index.ts`.
+- A query not scoped to the signed-in user.
+- A route or page change pushed without running `node ace codegen` first (the build reads `.adonisjs/`).
+- A string written in one language only, or a hard-coded URL instead of a route name.
