@@ -42,6 +42,7 @@ test.group('accounts, files and jobs', (group) => {
     const link = accountLinkFor(user, 'reset')
     const response = await client
       .post(pathOf(link))
+      .header('host', new URL(link).host)
       .header('referer', link)
       .form({ password: 'new-password', passwordConfirmation: 'another-one' })
       .withCsrfToken()
