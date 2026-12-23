@@ -10,7 +10,10 @@ export default class EmailVerificationController {
     const user = await userOfLink(ctx, 'verify')
     if (!user) {
       ctx.session.flash('error', ctx.i18n.t('app.auth.linkExpired'))
-      return ctx.response.redirect().clearQs().toRoute(ctx.auth.user ? 'dashboard' : 'session.create')
+      return ctx.response
+        .redirect()
+        .clearQs()
+        .toRoute(ctx.auth.user ? 'dashboard' : 'session.create')
     }
     if (!user.emailVerifiedAt) {
       user.emailVerifiedAt = DateTime.now()
@@ -18,7 +21,10 @@ export default class EmailVerificationController {
       await recordActivity({ userId: user.id, door: 'web', action: 'verify_email' })
     }
     ctx.session.flash('success', ctx.i18n.t('app.auth.emailVerified'))
-    return ctx.response.redirect().clearQs().toRoute(ctx.auth.user ? 'dashboard' : 'session.create')
+    return ctx.response
+      .redirect()
+      .clearQs()
+      .toRoute(ctx.auth.user ? 'dashboard' : 'session.create')
   }
 
   /** "Send it again" from the dashboard banner. */

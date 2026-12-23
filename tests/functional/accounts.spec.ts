@@ -47,7 +47,7 @@ test.group('accounts, files and jobs', (group) => {
       .form({ password: 'new-password', passwordConfirmation: 'another-one' })
       .withCsrfToken()
       .redirects(0)
-    response.assertHeader('location', pathOf(link))
+    response.assertHeader('location', link)
   })
 
   test('a confirmation link confirms the email', async ({ client, assert }) => {

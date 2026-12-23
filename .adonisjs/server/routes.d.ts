@@ -4,6 +4,8 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'setup': { paramsTuple?: []; params?: {} }
+    'setup.store': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'privacy': { paramsTuple?: []; params?: {} }
     'terms': { paramsTuple?: []; params?: {} }
@@ -62,6 +64,7 @@ export type ScannedRoutes = {
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'setup': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'privacy': { paramsTuple?: []; params?: {} }
     'terms': { paramsTuple?: []; params?: {} }
@@ -69,6 +72,7 @@ export type ScannedRoutes = {
     'sitemap': { paramsTuple?: []; params?: {} }
     'manifest': { paramsTuple?: []; params?: {} }
     'health': { paramsTuple?: []; params?: {} }
+    'locale.update': { paramsTuple: [ParamValue]; params: {'locale': ParamValue} }
     'session.create': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'password_reset.create': { paramsTuple?: []; params?: {} }
@@ -91,6 +95,7 @@ export type ScannedRoutes = {
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'setup': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'privacy': { paramsTuple?: []; params?: {} }
     'terms': { paramsTuple?: []; params?: {} }
@@ -98,6 +103,7 @@ export type ScannedRoutes = {
     'sitemap': { paramsTuple?: []; params?: {} }
     'manifest': { paramsTuple?: []; params?: {} }
     'health': { paramsTuple?: []; params?: {} }
+    'locale.update': { paramsTuple: [ParamValue]; params: {'locale': ParamValue} }
     'session.create': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'password_reset.create': { paramsTuple?: []; params?: {} }
@@ -115,7 +121,7 @@ export type ScannedRoutes = {
     'openapi': { paramsTuple?: []; params?: {} }
   }
   POST: {
-    'locale.update': { paramsTuple: [ParamValue]; params: {'locale': ParamValue} }
+    'setup.store': { paramsTuple?: []; params?: {} }
     'reports.client': { paramsTuple?: []; params?: {} }
     'reports.csp': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }

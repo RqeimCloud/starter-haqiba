@@ -2,6 +2,9 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
+  setup: typeof routes['setup'] & {
+    store: typeof routes['setup.store']
+  }
   home: typeof routes['home']
   privacy: typeof routes['privacy']
   terms: typeof routes['terms']
