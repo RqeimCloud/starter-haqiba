@@ -37,9 +37,22 @@ test.group('accounts, files and jobs', (group) => {
     response.assertHeader('location', '/auth/forgot-password')
   })
 
+  test('a mistake in the reset form returns to the signed link', async ({ client }) => {
+    const user = await User.create({ email: 'typo@example.com', password: 'old-password' })
+    const link = accountLinkFor(user, 'reset')
+    const response = await client
+      .post(pathOf(link))
+      .header('referer', link)
+      .form({ password: 'new-password', passwordConfirmation: 'another-one' })
+      .withCsrfToken()
+      .redirects(0)
+    response.assertHeader('location', pathOf(link))
+  })
+
   test('a confirmation link confirms the email', async ({ client, assert }) => {
     const user = await User.create({ email: 'verify@example.com', password: 'secret-password' })
-    await client.get(pathOf(accountLinkFor(user, 'verify'))).redirects(0)
+    const response = await client.get(pathOf(accountLinkFor(user, 'verify'))).redirects(0)
+    response.assertHeader('location', '/auth/login')
     await user.refresh()
     assert.isNotNull(user.emailVerifiedAt)
   })

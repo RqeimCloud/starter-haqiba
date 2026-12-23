@@ -44,13 +44,15 @@ test.group('auth', (group) => {
     assert.notEqual(response.header('location'), '/dashboard')
   })
 
-  test('a form without the CSRF token is refused', async ({ client }) => {
+  test('a form without the CSRF token is refused', async ({ client, assert }) => {
     await User.create({ email: 'installed@example.com', password })
     const response = await client
       .post('/auth/login')
       .form({ email: 'omar@example.com', password })
       .redirects(0)
-    response.assertStatus(403)
+    // Shield answers with a toast on the same page, never an error screen.
+    response.assertStatus(302)
+    assert.property(response.flashMessage('errorsBag'), 'E_BAD_CSRF_TOKEN')
   })
 
   test('the dashboard renders its Inertia page', async ({ client }) => {

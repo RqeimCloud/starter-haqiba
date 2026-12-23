@@ -1,3 +1,5 @@
+// First: the schemas in this folder compile as they load, and need its fix to `.meta()`.
+import '#start/validator'
 import type User from '#models/user'
 import type { Permission } from '#services/roles'
 import { type Door, recordActivity } from '#services/activity'

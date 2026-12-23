@@ -421,7 +421,8 @@ In `app`'s environment add `GOWA_URL: http://gowa:3000` and
 
 Japa, in `tests/unit` (no database) and `tests/functional` (HTTP, Inertia, `/api/v1`, `/mcp`,
 the logs, accounts, files and jobs). `bin/test.ts` fixes the answers a machine's `.env` could
-change: `admin@example.com` is the one admin, and there is no email and no WhatsApp.
+change: `admin@example.com` is the one admin, there is no email and no WhatsApp, and the server
+listens on `127.0.0.1`.
 `node ace test` runs them against their own database (`tmp/test.sqlite`, or `<DB_DATABASE>_test`
 on the same PostgreSQL server): it is created and migrated on the first run, and each functional test runs in a transaction that is rolled back, so
 the app's data is never touched. Run them in a copy, never in production.

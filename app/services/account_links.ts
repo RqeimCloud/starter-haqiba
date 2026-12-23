@@ -10,7 +10,8 @@ import { signedUrlFor } from '@adonisjs/core/services/url_builder'
 /**
  * Account emails carry signed links: no token table, and nothing to steal from the database.
  * A reset link is also bound to the current password, so it dies as soon as the password
- * changes; a confirmation link to the email it was sent to.
+ * changes; a confirmation link to the email it was sent to. A redirect away from one drops the
+ * query (`clearQs`), which redirects otherwise carry on, so the signature stays out of the next address.
  */
 const versionOf = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 16)
 
