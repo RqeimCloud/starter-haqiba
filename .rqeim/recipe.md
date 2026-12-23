@@ -4,6 +4,9 @@ Rqeim gives this file to the agent working in an app made from this template, re
 template commit the app was made from. `AGENTS.md` holds the full rules; this is the path a
 change takes. The notes feature is the worked example: copy its shape.
 
+If the project has its own `.rqeim/recipe.md` and it differs from this text, follow that one: the
+project started from a ready application with its own shape.
+
 ## The path, in order (the notes feature)
 
 1. **Table:** `node ace make:migration <name>`, like
