@@ -285,6 +285,12 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   (`Content-Disposition: attachment`, `no-store`), never inline. Each user may store
   `UPLOAD_QUOTA_MB` (default 100) in all, so one account cannot fill the disk; the page shows
   how much is used.
+- **Images are made small on upload, never per visit.** Every image upload goes through
+  `optimizeImage` (`app/services/images.ts`, sharp): upright, at most 2560 px on its longer side,
+  WebP at quality 80, without metadata, and only that is stored; the original is not kept. sharp
+  works off the JavaScript thread, so requests keep flowing while it runs. Use it for any new
+  image upload (an avatar, a product photo), and in pages give each `<img>` `width`, `height`,
+  `alt`, and `loading="lazy"` `decoding="async"` except the first one seen.
 
 ## Search engines and legal pages
 

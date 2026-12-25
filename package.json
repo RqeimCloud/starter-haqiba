@@ -50,7 +50,8 @@
     "edge.js": "^6.5.1",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@adonisjs/assembler": "^8.6.0",

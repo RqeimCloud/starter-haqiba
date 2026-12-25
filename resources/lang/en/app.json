@@ -235,7 +235,8 @@
     "delete": "Delete",
     "storage": "Storage",
     "used": "{used} of {quota}",
-    "full": "Your storage is full. Delete some files first."
+    "full": "Your storage is full. Delete some files first.",
+    "unreadable": "This image could not be read. Try another file."
   },
   "legal": {
     "updated": "Last updated: {date}",
