@@ -17,6 +17,8 @@ process.env.SESSION_DRIVER = 'memory'
 process.env.ADMIN_EMAILS = 'admin@example.com'
 process.env.SMTP_HOST = ''
 process.env.GOWA_URL = ''
+// The server and the test client must agree on one address; `localhost` can be IPv6 to one of them.
+process.env.HOST = '127.0.0.1'
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core/ignitor'

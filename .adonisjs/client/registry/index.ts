@@ -8,6 +8,18 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'setup': {
+    methods: ["GET","HEAD"],
+    pattern: '/setup',
+    tokens: [[0,"setup"]],
+    types: placeholder as Registry['setup']['types'],
+  },
+  'setup.store': {
+    methods: ["POST"],
+    pattern: '/setup',
+    tokens: [[0,"setup"]],
+    types: placeholder as Registry['setup.store']['types'],
+  },
   'home': {
     methods: ["GET","HEAD"],
     pattern: '/',

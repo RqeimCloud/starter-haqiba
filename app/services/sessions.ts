@@ -23,7 +23,8 @@ export async function signIn(ctx: HttpContext, user: User, remember = false) {
  * stay signed in (the password change) stamps its own session again afterwards.
  */
 export async function revokeSessions(user: User) {
-  user.sessionVersion += 1
+  // A user created in this request has no number yet: the database gave it 1.
+  user.sessionVersion = (user.sessionVersion ?? 1) + 1
   await user.save()
   await db.from('remember_me_tokens').where('tokenable_id', user.id).delete()
 }

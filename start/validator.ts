@@ -3,16 +3,13 @@
 | Validator file
 |--------------------------------------------------------------------------
 |
-| The validator file is used for configuring global transforms for VineJS.
-| The transform below converts all VineJS date outputs from JavaScript
-| Date objects to Luxon DateTime instances, so that validated dates are
-| ready to use with Lucid models and other parts of the app that expect
-| Luxon DateTime.
+| Global VineJS behaviour: date outputs become Luxon DateTime instances,
+| ready for Lucid models, and `.meta()` no longer lets a field be null.
 |
 */
 
 import { DateTime } from 'luxon'
-import { VineDate } from '@vinejs/vine'
+import vine, { symbols, VineDate } from '@vinejs/vine'
 
 declare module '@vinejs/vine/types' {
   interface VineGlobalTransforms {
@@ -21,3 +18,16 @@ declare module '@vinejs/vine/types' {
 }
 
 VineDate.transform((value) => DateTime.fromJSDate(value))
+
+/**
+ * VineJS 4.4.0 makes every string, number, boolean or enum field with `.meta()` accept null, so
+ * an empty text (null by the time it is validated) passed as a required one. Only `.nullable()`
+ * may do that. Remove this once https://github.com/vinejs/vine/issues/163 is released.
+ */
+const metaPrototype = Object.getPrototypeOf(vine.string().meta({}))
+const parse = metaPrototype[symbols.PARSE]
+metaPrototype[symbols.PARSE] = function (...args: unknown[]) {
+  const node = parse.apply(this, args)
+  node.allowNull = this.allowNull === true
+  return node
+}

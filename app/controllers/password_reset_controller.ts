@@ -43,15 +43,15 @@ export default class PasswordResetController {
     await recordActivity({ userId: user.id, door: 'web', action: 'reset_password' })
     if (user.suspendedAt) {
       ctx.session.flash('error', ctx.i18n.t('app.auth.suspended'))
-      return ctx.response.redirect().toRoute('session.create')
+      return ctx.response.redirect().clearQs().toRoute('session.create')
     }
     await signIn(ctx, user)
     ctx.session.flash('success', ctx.i18n.t('app.auth.passwordChanged'))
-    return ctx.response.redirect().toRoute('dashboard')
+    return ctx.response.redirect().clearQs().toRoute('dashboard')
   }
 
   private expired({ session, i18n, response }: HttpContext) {
     session.flash('error', i18n.t('app.auth.linkExpired'))
-    return response.redirect().toRoute('password_reset.create')
+    return response.redirect().clearQs().toRoute('password_reset.create')
   }
 }

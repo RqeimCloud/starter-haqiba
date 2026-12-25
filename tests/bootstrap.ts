@@ -9,6 +9,7 @@ import { shieldApiClient } from '@adonisjs/shield/plugins/api_client'
 import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
 import { inertiaApiClient } from '@adonisjs/inertia/plugins/api_client'
 import db from '@adonisjs/lucid/services/db'
+import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import type { PostgreConfig } from '@adonisjs/lucid/types/database'
 
@@ -57,6 +58,8 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
 
 export const configureSuite: Config['configureSuite'] = (suite) => {
   if (suite.name === 'functional') {
+    // Every test starts with no sign-in attempts counted, whatever ran before it.
+    suite.onGroup((group) => group.each.setup(() => limiter.clear()))
     return suite.setup(() => testUtils.httpServer().start())
   }
 }
