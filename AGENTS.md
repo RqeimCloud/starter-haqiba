@@ -1,5 +1,14 @@
 # Working on this app
 
+**This app is Teacher's Kit (حقيبة المعلم):** a teacher's classes and students, a QR card per
+student, the reasons points are given or taken for, and a leaderboard. Its own code is
+`app/operations/classes.ts` (classes and students), `app/operations/points.ts` (reasons, awards,
+the overview), the four pages under `inertia/pages/dashboard/` (`index` the leaderboard, `scan`,
+`students` with `cards`, `reasons`) and `tests/functional/classroom.spec.ts`. Every row belongs
+to one account (`user_id`): two teachers on one app never see each other's students. A new account
+starts with nine reasons in its language (`addStarterReasons`). Everything below is the web-app
+template it is built on.
+
 An AdonisJS 7 monolith with SQLite (PostgreSQL when it grows), run by Rqeim Cloud from `compose.yaml`. Server, pages and
 database live in this repository and ship together in one deploy. Use the stack below as it is:
 it was chosen because it is fast, safe, and well known to models, so stay inside it for the best
@@ -176,7 +185,7 @@ Moving **between** areas animates with the View Transitions API (`defaults.visit
   "This page expired" and returns to the same page (shield's own handling, text in
   `resources/lang/*/errors.json`), never an error screen.
 - Validate every input on the server with VineJS; the browser is never trusted.
-- Authorization lives in the server: scope every query to `auth.user` (see `notes.ts`).
+- Authorization lives in the server: scope every query to `auth.user` (see `app/operations/classes.ts`).
 - **Every sign-in goes through `signIn()`** (`app/services/sessions.ts`): it starts a new session
   stamped with the account's `session_version`. `revokeSessions(user)` raises that number and
   deletes the "remember me" tokens, so every other device is signed out on its next request
@@ -344,7 +353,8 @@ running more is only a setting later:
 - **Sample data:** `node ace db:seed` (`database/seeders/main_seeder.ts`) creates the owner (the
   first email in `ADMIN_EMAILS`), `support@example.com` (role `support`), `user@example.com` and
   `suspended@example.com` (suspended),
-  all with the password `password`, and a few notes. It runs in development only and is safe to run twice. Extend it with every new
+  all with the password `password`; `user@example.com` is a teacher with a class of five students,
+  the starter reasons and some points. It runs in development only and is safe to run twice. Extend it with every new
   feature so a fresh machine shows something real.
 - **Personal data:** a new table with a `user_id` references `users` with `ON DELETE CASCADE`
   (so deleting the account removes it) and is added to `SettingsController.export`, so the

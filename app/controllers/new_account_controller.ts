@@ -1,3 +1,4 @@
+import { addStarterReasons } from '#operations/points'
 import User from '#models/user'
 import { signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -14,6 +15,7 @@ export default class NewAccountController {
   async store(ctx: HttpContext) {
     const { fullName, email, password } = await ctx.request.validateUsing(signupValidator)
     const user = await User.create({ fullName, email, password })
+    await addStarterReasons(user, (key) => ctx.i18n.t(key))
     await signIn(ctx, user)
     await recordActivity({ userId: user.id, door: 'web', action: 'sign_up' })
     if (mailConfigured()) await sendAccountLink(user, 'verify', ctx.i18n)

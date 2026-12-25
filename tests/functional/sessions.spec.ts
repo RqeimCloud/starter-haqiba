@@ -80,7 +80,7 @@ test.group('sessions and suspension', (group) => {
     await member.refresh()
     assert.isNotNull(member.suspendedAt)
 
-    ;(await client.get('/api/v1/notes').bearerToken(memberToken)).assertStatus(401)
+    ;(await client.get('/api/v1/classes').bearerToken(memberToken)).assertStatus(401)
     const page = await client.get('/dashboard').loginAs(member).redirects(0)
     page.assertHeader('location', '/auth/login')
 
@@ -88,7 +88,7 @@ test.group('sessions and suspension', (group) => {
       .post(`/api/v1/users/${member.id}/suspension`)
       .bearerToken(adminToken)
       .json({ suspended: false })
-    ;(await client.get('/api/v1/notes').bearerToken(memberToken)).assertStatus(200)
+    ;(await client.get('/api/v1/classes').bearerToken(memberToken)).assertStatus(200)
   })
 
   test('an owner and your own account cannot be suspended', async ({ client }) => {

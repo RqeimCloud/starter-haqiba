@@ -1,4 +1,3 @@
-import Note from '#models/note'
 import User from '#models/user'
 import Upload from '#models/upload'
 import db from '@adonisjs/lucid/services/db'
@@ -82,8 +81,12 @@ export default class SettingsController {
    */
   async export({ auth, response }: HttpContext) {
     const user = auth.getUserOrFail()
-    const [notes, uploads, tokens, activity] = await Promise.all([
-      Note.query().where('userId', user.id).orderBy('id'),
+    const mine = (table: string) => db.from(table).where('user_id', user.id).orderBy('id')
+    const [classes, students, reasons, points, uploads, tokens, activity] = await Promise.all([
+      mine('school_classes').select('id', 'name', 'grade', 'created_at'),
+      mine('students').select('id', 'class_id', 'full_name', 'student_no', 'code', 'points'),
+      mine('reasons').select('id', 'label', 'delta', 'sort_order'),
+      mine('point_entries').select('id', 'student_id', 'reason_label', 'delta', 'created_at'),
       Upload.query().where('userId', user.id).orderBy('id'),
       User.accessTokens.all(user),
       db
@@ -105,7 +108,10 @@ export default class SettingsController {
           emailVerifiedAt: user.emailVerifiedAt?.toISO() ?? null,
           createdAt: user.createdAt.toISO(),
         },
-        notes: notes.map((note) => ({ body: note.body, createdAt: note.createdAt.toISO() })),
+        classes,
+        students,
+        reasons,
+        points,
         files: uploads.map((file) => ({
           name: file.name,
           mime: file.mime,

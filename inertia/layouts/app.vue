@@ -14,11 +14,14 @@ import {
 import {
   FolderOpen,
   KeyRound,
+  ListChecks,
   LogOut,
   MailWarning,
-  NotebookPen,
+  ScanLine,
   Settings,
   Shield,
+  Trophy,
+  Users,
   X,
 } from '@lucide/vue'
 import AppNavigation, { type NavItem } from '~/components/app_navigation.vue'
@@ -46,7 +49,10 @@ const page = usePage()
 const { t } = useI18n()
 
 const items = computed<NavItem[]>(() => [
-  { key: 'dashboard', label: t('nav.notes'), href: urlFor('dashboard'), icon: NotebookPen },
+  { key: 'dashboard', label: t('nav.board'), href: urlFor('dashboard'), icon: Trophy },
+  { key: 'scan', label: t('nav.scan'), href: urlFor('scan.show'), icon: ScanLine },
+  { key: 'students', label: t('nav.students'), href: urlFor('students.index'), icon: Users },
+  { key: 'reasons', label: t('nav.reasons'), href: urlFor('reasons.index'), icon: ListChecks },
   { key: 'files', label: t('nav.files'), href: urlFor('files.index'), icon: FolderOpen },
   { key: 'tokens', label: t('nav.tokens'), href: urlFor('tokens.index'), icon: KeyRound },
   { key: 'settings', label: t('nav.settings'), href: urlFor('settings.index'), icon: Settings },
@@ -62,7 +68,7 @@ const sidebar = computed(() => items.value.length > TOP_BAR_MAX)
 const activeKey = computed(() => {
   const path = page.url.split('?')[0]
   const match = items.value.find((item) =>
-    item.key === 'admin' ? path.startsWith(item.href) : path === item.href
+    ['admin', 'students'].includes(item.key) ? path.startsWith(item.href) : path === item.href
   )
   return match?.key ?? ''
 })

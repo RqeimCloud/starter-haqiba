@@ -43,15 +43,66 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
-export class NoteSchema extends BaseModel {
-  static $columns = ['body', 'createdAt', 'id', 'updatedAt', 'userId'] as const
-  $columns = NoteSchema.$columns
+export class PointEntrySchema extends BaseModel {
+  static $columns = [
+    'classId',
+    'createdAt',
+    'delta',
+    'id',
+    'reasonId',
+    'reasonLabel',
+    'studentId',
+    'updatedAt',
+    'userId',
+  ] as const
+  $columns = PointEntrySchema.$columns
   @column()
-  declare body: string
+  declare classId: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare delta: number
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare reasonId: number | null
+  @column()
+  declare reasonLabel: string | null
+  @column()
+  declare studentId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
+export class ReasonSchema extends BaseModel {
+  static $columns = [
+    'color',
+    'createdAt',
+    'delta',
+    'icon',
+    'id',
+    'label',
+    'sortOrder',
+    'updatedAt',
+    'userId',
+  ] as const
+  $columns = ReasonSchema.$columns
+  @column()
+  declare color: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare delta: number
+  @column()
+  declare icon: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
+  @column()
+  declare sortOrder: number
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
@@ -73,6 +124,61 @@ export class RememberMeTokenSchema extends BaseModel {
   declare tokenableId: number
   @column.dateTime()
   declare updatedAt: DateTime
+}
+
+export class SchoolClassSchema extends BaseModel {
+  static $columns = ['color', 'createdAt', 'grade', 'id', 'name', 'updatedAt', 'userId'] as const
+  $columns = SchoolClassSchema.$columns
+  @column()
+  declare color: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare grade: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
+export class StudentSchema extends BaseModel {
+  static $columns = [
+    'avatarColor',
+    'classId',
+    'code',
+    'createdAt',
+    'fullName',
+    'id',
+    'points',
+    'studentNo',
+    'updatedAt',
+    'userId',
+  ] as const
+  $columns = StudentSchema.$columns
+  @column()
+  declare avatarColor: string | null
+  @column()
+  declare classId: number
+  @column()
+  declare code: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare fullName: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare points: number
+  @column()
+  declare studentNo: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
 }
 
 export class UploadSchema extends BaseModel {

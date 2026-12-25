@@ -8,54 +8,59 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens (shadcn-vue names). Colors follow Rqeim Cloud: a calm neutral canvas,
- * black primary in light and white primary in dark. Change the look here, not per component.
+ * Design tokens (shadcn-vue names): the teacher's kit — deep teal for structure, gold for the
+ * moments that are earned (points, the top of the board). Change the look here, not per
+ * component.
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.205 0 0);
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.006 186);
+  --foreground: oklch(0.21 0.02 190);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0 0);
+  --card-foreground: oklch(0.21 0.02 190);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0 0);
-  --primary: oklch(0.141 0.005 285.823);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.42 0 0);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.21 0.02 190);
+  --primary: oklch(0.32 0.045 191);
+  --primary-foreground: oklch(0.98 0.008 186);
+  --secondary: oklch(0.955 0.01 186);
+  --secondary-foreground: oklch(0.3 0.03 191);
+  --muted: oklch(0.96 0.008 186);
+  --muted-foreground: oklch(0.48 0.02 191);
+  --accent: oklch(0.945 0.03 84);
+  --accent-foreground: oklch(0.34 0.06 74);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.93 0 0);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.6 0.08 255);
-  --success: oklch(0.6 0.15 150);
-  --grid: oklch(0.45 0.01 286 / 0.07);
+  --border: oklch(0.9 0.012 188);
+  --input: oklch(0.9 0.012 188);
+  --ring: oklch(0.32 0.045 191);
+  --success: oklch(0.55 0.13 160);
+  --gold: oklch(0.79 0.14 79);
+  --gold-foreground: oklch(0.36 0.07 74);
+  --grid: oklch(0.32 0.045 191 / 0.07);
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.19 0.004 285.8);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.19 0.004 285.8);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(1 0 0);
-  --primary-foreground: oklch(0.141 0.005 285.823);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.71 0 0);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.19 0.018 191);
+  --foreground: oklch(0.96 0.008 186);
+  --card: oklch(0.235 0.022 191);
+  --card-foreground: oklch(0.96 0.008 186);
+  --popover: oklch(0.235 0.022 191);
+  --popover-foreground: oklch(0.96 0.008 186);
+  --primary: oklch(0.72 0.09 184);
+  --primary-foreground: oklch(0.18 0.02 191);
+  --secondary: oklch(0.28 0.022 191);
+  --secondary-foreground: oklch(0.96 0.008 186);
+  --muted: oklch(0.28 0.022 191);
+  --muted-foreground: oklch(0.74 0.015 186);
+  --accent: oklch(0.34 0.045 82);
+  --accent-foreground: oklch(0.92 0.06 84);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.65 0.08 255);
-  --success: oklch(0.72 0.15 150);
-  --grid: oklch(0.8 0.01 286 / 0.06);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.72 0.09 184);
+  --success: oklch(0.74 0.14 160);
+  --gold: oklch(0.82 0.14 80);
+  --gold-foreground: oklch(0.86 0.12 82);
+  --grid: oklch(0.8 0.02 186 / 0.06);
 }
 
 @theme inline {
@@ -83,6 +88,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
 }
 
 @layer base {
@@ -157,5 +164,15 @@
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+/* A printed sheet of student cards: the page alone, no shell, no colours wasted on ink. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
   }
 }

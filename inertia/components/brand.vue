@@ -9,14 +9,13 @@ const { t } = useI18n()
 
 <template>
   <Link route="home" class="flex items-center gap-2 font-semibold tracking-tight">
-    <span
-      :class="[
-        'bg-primary text-primary-foreground grid place-items-center rounded-[22%]',
-        compact ? 'size-10 text-lg' : 'size-7 text-sm',
-      ]"
-      aria-hidden="true"
-      >A</span
-    >
+    <img
+      src="/icons/icon-192.png"
+      alt=""
+      :class="['shrink-0 rounded-[22%]', compact ? 'size-10' : 'size-8']"
+      width="40"
+      height="40"
+    />
     <span :class="{ 'sr-only': compact }">{{ t('name') }}</span>
   </Link>
 </template>

@@ -13,10 +13,13 @@ export const controllers = {
   Mcp: () => import('#controllers/mcp_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   PasswordReset: () => import('#controllers/password_reset_controller'),
+  Reasons: () => import('#controllers/reasons_controller'),
   Reports: () => import('#controllers/reports_controller'),
+  Scan: () => import('#controllers/scan_controller'),
   Seo: () => import('#controllers/seo_controller'),
   Session: () => import('#controllers/session_controller'),
   Settings: () => import('#controllers/settings_controller'),
   Setup: () => import('#controllers/setup_controller'),
+  Students: () => import('#controllers/students_controller'),
   Tokens: () => import('#controllers/tokens_controller'),
 }

@@ -1,3 +1,4 @@
+import { addStarterReasons } from '#operations/points'
 import type { HttpContext } from '@adonisjs/core/http'
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
@@ -35,6 +36,7 @@ export default class SetupController {
       role: 'admin',
       emailVerifiedAt: DateTime.now(),
     })
+    await addStarterReasons(user, (key) => i18n.t(key))
     await auth.use('web').login(user)
     session.flash('success', i18n.t('app.setup.done'))
     return response.redirect('/dashboard')

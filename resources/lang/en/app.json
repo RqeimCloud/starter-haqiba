@@ -1,9 +1,8 @@
 {
-  "name": "Your app",
+  "name": "Teacher's Kit",
   "nav": {
     "home": "Home",
     "dashboard": "Dashboard",
-    "notes": "Notes",
     "tokens": "Access tokens",
     "admin": "Admin",
     "login": "Sign in",
@@ -17,64 +16,70 @@
     "terms": "Terms",
     "settings": "Settings",
     "skip": "Skip to content",
-    "more": "More"
+    "more": "More",
+    "board": "Leaderboard",
+    "scan": "Give points",
+    "students": "Students",
+    "reasons": "Reasons"
   },
   "landing": {
-    "badge": "Runs on Rqeim Cloud · AdonisJS",
-    "title": "One app. One codebase. One deploy.",
-    "lead": "This is a monolith template: server, interface and database live in one repository and ship together. You start with real pages, sign-in, an API and agent tools, then change anything you like.",
-    "start": "Get started",
-    "open": "Open your dashboard",
-    "why": {
-      "title": "Why a monolith?",
-      "lead": "Most apps do not need ten services. They need code one person can hold in their head, and deploys that do not break.",
-      "one": {
-        "title": "One place for the truth",
-        "body": "Routes, validation, permissions and data live on the server. The interface renders what it sends, so no rule is written twice."
+    "badge": "An open template on Rqeim Cloud",
+    "title": "Every point lights up a student's future",
+    "lead": "Teacher's Kit makes motivation a moment in class: scan a student's card, pick the reason, and the points are on the leaderboard at once. On a phone or a computer, nothing to install.",
+    "start": "Start free",
+    "open": "Open your kit",
+    "more": "How it works",
+    "features": {
+      "title": "What you need in class, and nothing else",
+      "lead": "Made for a teacher in front of thirty students, not a clerk in front of a screen.",
+      "scan": {
+        "title": "A card scanned in a second",
+        "body": "Your phone's camera or a USB barcode reader: it reads the card and opens the student."
       },
-      "two": {
-        "title": "No API in between",
-        "body": "Inertia hands each page and its data from the controller straight to Vue. It navigates like a single-page app, and the data always comes from the server."
+      "reasons": {
+        "title": "Your own reasons",
+        "body": "Participation, homework, behaviour… arrange the buttons your way, each with its points, colour and icon."
       },
-      "three": {
-        "title": "One atomic deploy",
-        "body": "Code, interface and migrations ship together in one release. No coordination between services, no versions out of step."
+      "board": {
+        "title": "A leaderboard",
+        "body": "The top ten of every class, points per day, and how it compares with the period before."
       },
-      "four": {
-        "title": "Easy for agents",
-        "body": "One well-known structure, plus MCP tools and access tokens out of the box, so a model works from the app's facts instead of guessing."
+      "cards": {
+        "title": "Cards ready to print",
+        "body": "A card per student with its own QR code; a whole class on one sheet."
       }
     },
-    "how": {
-      "title": "How it runs on Rqeim Cloud",
+    "steps": {
+      "title": "Three steps",
       "one": {
-        "title": "A copy for development",
-        "body": "Work on a separate copy with data cloned from production, and a private preview of your own."
+        "title": "Add your class",
+        "body": "Type the names or paste them from the roster."
       },
       "two": {
-        "title": "Push to the main branch",
-        "body": "Rqeim builds the image once and runs migrations before any visitor arrives."
+        "title": "Print the cards",
+        "body": "Hand them out, or stick them on the desks."
       },
       "three": {
-        "title": "Swap without downtime",
-        "body": "The new version is checked on /health and only replaces the old one once it is ready."
-      },
-      "four": {
-        "title": "Automatic backups",
-        "body": "The database is backed up daily, and you can restore to a new copy without deleting anything."
+        "title": "Reward in class",
+        "body": "Scan, tap the reason, and watch the board."
       }
     },
-    "stack": {
-      "title": "What is in the template",
-      "lead": "The latest release of everything, chosen because it is fast, safe and well known to models.",
-      "framework": "AdonisJS is the framework available on Rqeim Cloud today; more will follow."
+    "openSource": {
+      "title": "An open template for anyone",
+      "body": "Take this app and start your own project from it on Rqeim Cloud: change the reasons and the design, or connect your agent through the API and MCP."
     },
     "cta": {
-      "title": "Everything after this is yours",
-      "body": "Change this page or delete it. Sign-in, the dashboard, admin and the API stay ready underneath."
+      "title": "Ready for your first lesson?",
+      "body": "A minute to create the account, and a minute to add the class."
     },
     "footer": "Runs on Rqeim Cloud",
-    "preview": "The same operation the page runs"
+    "preview": {
+      "student": "Sara Ahmed",
+      "class": "Grade 3 / 2",
+      "reason1": "Active participation",
+      "reason2": "Homework done",
+      "reason3": "Great behaviour"
+    }
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -111,15 +116,147 @@
     "suspended": "This account is suspended. Contact the app's team to restore it."
   },
   "dashboard": {
-    "title": "Dashboard",
-    "greeting": "Hello {name}",
-    "notesLead": "Your notes live in the app's database. The dashboard, the API and MCP all run the same operation.",
-    "notePlaceholder": "Write a note",
-    "add": "Save",
+    "title": "Leaderboard",
+    "lead": "How your students did over the chosen period.",
+    "allClasses": "All classes",
+    "class": "Class",
+    "from": "From",
+    "to": "To",
+    "apply": "Show",
+    "points": "Points given",
+    "students": "Students rewarded",
+    "previous": "Period before: {value}",
+    "perDay": "Points per day",
+    "leaders": "Top students",
+    "top": "Top 10",
+    "recent": "Latest points",
+    "emptyLeaders": "No points in this period. Start by scanning a student's card.",
+    "emptyRecent": "The latest points show here.",
+    "give": "Give points",
+    "manual": "Manual change",
+    "welcome": "Welcome, {name}! Start by adding your first class and its students.",
+    "addClass": "Add your class"
+  },
+  "scan": {
+    "title": "Give points",
+    "lead": "Scan the student's card with the camera or a barcode reader, or pick them from their class.",
+    "code": "Card code",
+    "codeHint": "Point the reader here, or type the code",
+    "open": "Open",
+    "camera": "Start the camera",
+    "stopCamera": "Stop the camera",
+    "cameraDenied": "The camera could not be opened. Allow it in the browser's settings.",
+    "unsupported": "This browser cannot open the camera. Use a barcode reader or type the code.",
+    "pick": "Or pick from a class",
+    "chooseClass": "Choose a class",
+    "search": "Search by name",
+    "noStudents": "No matching students in this class.",
+    "missing": "No student has this code.",
+    "total": "Total",
+    "chooseReason": "Choose the reason",
+    "noReasons": "No reasons yet. Add your reasons first.",
+    "custom": "Another number",
+    "customLabel": "Points (negative to take)",
+    "give": "Give",
+    "change": "Another student",
+    "recent": "Latest",
+    "undo": "Undo",
+    "awarded": "Done. The student's total is now {points}.",
+    "undone": "Undone. The total is now {points}."
+  },
+  "students": {
+    "title": "Students",
+    "lead": "Your classes and their students, and QR cards to print.",
+    "allClasses": "All classes",
+    "search": "Search by name, number or code",
+    "newClass": "New class",
+    "className": "Class name",
+    "grade": "Grade or stage (optional)",
+    "createClass": "Create the class",
+    "classCreated": "Class {name} created.",
+    "newStudent": "New student",
+    "fullName": "Student's name",
+    "studentNo": "Roster number (optional)",
+    "class": "Class",
+    "add": "Add",
+    "created": "{fullName} added.",
+    "import": "Add a list",
+    "importLead": "One student per line: the name, then the roster number after a comma if there is one. You can paste straight from Excel.",
+    "importSubmit": "Add the list",
+    "imported": "{added} students added.",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "updated": "{fullName}'s details saved.",
     "delete": "Delete",
-    "empty": "No notes yet.",
-    "saved": "Note saved.",
-    "deleted": "Note deleted."
+    "deleteSelected": "Delete selected ({count})",
+    "deleteConfirm": "{count} will be deleted with their whole points history, and this cannot be undone. Continue?",
+    "deleted": "{deleted} deleted.",
+    "select": "Select {name}",
+    "points": "Points",
+    "code": "Code",
+    "history": "{name}'s history",
+    "noHistory": "No points yet.",
+    "printSelected": "Print cards of selected",
+    "printClass": "Print the class's cards",
+    "empty": "No students here yet.",
+    "emptyClasses": "Create a class first, then add its students.",
+    "previous": "Previous",
+    "next": "Next",
+    "count": "{count} students"
+  },
+  "cards": {
+    "title": "Student cards",
+    "lead": "Print the page and cut out the cards. Each code opens its student when scanned.",
+    "print": "Print",
+    "back": "Back to students",
+    "roster": "Roster no.",
+    "empty": "No students to print cards for."
+  },
+  "reasons": {
+    "title": "Reasons",
+    "lead": "The buttons offered when giving points, in this order.",
+    "label": "Reason",
+    "delta": "Points",
+    "give": "Give",
+    "take": "Take",
+    "icon": "Icon",
+    "color": "Colour",
+    "add": "Add the reason",
+    "new": "New reason",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete \"{label}\"? Points already given with it stay.",
+    "saved": "Reason saved.",
+    "deleted": "Reason deleted.",
+    "ordered": "Order saved.",
+    "up": "Up",
+    "down": "Down",
+    "empty": "No reasons yet.",
+    "starter": {
+      "participation": "Active participation",
+      "correctAnswer": "Correct answer",
+      "homeworkDone": "Homework done",
+      "goodBehaviour": "Great behaviour",
+      "helpingOthers": "Helping a classmate",
+      "testExcellence": "Excellent test",
+      "misbehaviour": "Misbehaviour",
+      "homeworkMissing": "Homework missing",
+      "disruption": "Disrupting the class"
+    }
+  },
+  "refusals": {
+    "create_student": "That class does not exist.",
+    "import_students": "No names were found in the list.",
+    "update_student": "The student or the class does not exist.",
+    "delete_students": "Those students were not found.",
+    "award_points": "Choose a reason or a number of points.",
+    "undo_points": "That award no longer exists.",
+    "create_reason": "A reason gives or takes at least 1 point.",
+    "update_reason": "A reason gives or takes at least 1 point.",
+    "delete_reason": "That reason does not exist."
   },
   "tokens": {
     "title": "Access tokens",
@@ -206,8 +343,8 @@
     "reference": "If you contact support, give them this code:"
   },
   "meta": {
-    "title": "Your app",
-    "description": "An AdonisJS app on Rqeim Cloud: sign-in, a dashboard, an admin area, an API and MCP tools."
+    "title": "Teacher's Kit",
+    "description": "Student rewards with points: a QR card for every student, points in one tap during class, and a leaderboard for every class."
   },
   "mail": {
     "reset": {
@@ -242,7 +379,7 @@
     "updated": "Last updated: {date}",
     "privacy": {
       "title": "Privacy policy",
-      "body": "We collect what you give us when you create the account (your name and email) and what you keep in the app (notes, files, drafts), plus what the service needs technically to run and stay safe (sign-in times, the network address in error logs).\n\nWe use it only to run the service for you: signing you in, showing your data, sending account messages such as password reset and email confirmation, and diagnosing faults. We do not sell your data, use it for advertising, or share it except with the hosting and email providers the service needs, or where the law requires it.\n\nData is kept on the hosting provider’s servers and backed up periodically. What you delete leaves the app and leaves the backups within their retention period. Your language and appearance preference stays in your browser alone.\n\nYou may see, correct and delete your data: export it or delete the account from the settings page, or contact us. When this policy changes the date at the top is updated, and a substantive change is announced before it applies."
+      "body": "We collect what you give us when you create the account (your name and email) and what you keep in the app (your classes, your students' names, roster numbers and points, and files), plus what the service needs technically to run and stay safe (sign-in times, the network address in error logs).\n\nWe use it only to run the service for you: signing you in, showing your data, sending account messages such as password reset and email confirmation, and diagnosing faults. We do not sell your data, use it for advertising, or share it except with the hosting and email providers the service needs, or where the law requires it.\n\nData is kept on the hosting provider’s servers and backed up periodically. What you delete leaves the app and leaves the backups within their retention period. Your language and appearance preference stays in your browser alone.\n\nYou may see, correct and delete your data: export it or delete the account from the settings page, or contact us. When this policy changes the date at the top is updated, and a substantive change is announced before it applies."
     },
     "terms": {
       "title": "Terms of use",
@@ -268,7 +405,7 @@
     "dataLead": "Download everything this app keeps about you, in one file. Your files download one by one from the Files page.",
     "download": "Download my data",
     "delete": "Delete account",
-    "deleteLead": "Your account, notes, files and access tokens are deleted for good. This cannot be undone.",
+    "deleteLead": "Your account, classes, students and their points, files and access tokens are deleted for good. This cannot be undone.",
     "deleteConfirm": "Delete my account for good",
     "deleted": "Your account is deleted.",
     "sessions": "Devices",

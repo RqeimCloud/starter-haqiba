@@ -1,5 +1,5 @@
 import { test } from '@japa/runner'
-import Note from '#models/note'
+import SchoolClass from '#models/school_class'
 import User from '#models/user'
 import hash from '@adonisjs/core/services/hash'
 import testUtils from '@adonisjs/core/services/test_utils'
@@ -54,22 +54,22 @@ test.group('account settings', (group) => {
     assert.isNull(user.emailVerifiedAt)
   })
 
-  test('the export holds the account and its notes', async ({ client, assert }) => {
+  test('the export holds the account and its classes', async ({ client, assert }) => {
     const user = await owner()
-    await Note.create({ userId: user.id, body: 'mine' })
+    await SchoolClass.create({ userId: user.id, name: 'mine' })
     const response = await client.get('/dashboard/settings/export').loginAs(user)
     response.assertStatus(200)
     const data = JSON.parse(response.text())
     assert.equal(data.account.email, 'owner@example.com')
     assert.deepEqual(
-      data.notes.map((note: { body: string }) => note.body),
+      data.classes.map((item: { name: string }) => item.name),
       ['mine']
     )
   })
 
   test('deleting the account removes it and its rows', async ({ client, assert }) => {
     const user = await owner()
-    await Note.create({ userId: user.id, body: 'mine' })
+    await SchoolClass.create({ userId: user.id, name: 'mine' })
     const response = await client
       .delete('/dashboard/settings')
       .form({ currentPassword: 'old-password' })
@@ -78,7 +78,7 @@ test.group('account settings', (group) => {
       .redirects(0)
     response.assertHeader('location', '/')
     assert.isNull(await User.find(user.id))
-    assert.isNull(await Note.findBy('userId', user.id))
+    assert.isNull(await SchoolClass.findBy('userId', user.id))
   })
 
   test('every response carries the security headers', async ({ client }) => {

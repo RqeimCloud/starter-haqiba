@@ -8,6 +8,12 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'drive.media.serve': {
+    methods: ["GET","HEAD"],
+    pattern: '/media/*',
+    tokens: [[0,"media"],[2,"*"]],
+    types: placeholder as Registry['drive.media.serve']['types'],
+  },
   'setup': {
     methods: ["GET","HEAD"],
     pattern: '/setup',
@@ -146,17 +152,95 @@ const routes = {
     tokens: [[0,"dashboard"]],
     types: placeholder as Registry['dashboard']['types'],
   },
-  'dashboard.store': {
-    methods: ["POST"],
-    pattern: '/dashboard/notes',
-    tokens: [[0,"dashboard"],[0,"notes"]],
-    types: placeholder as Registry['dashboard.store']['types'],
+  'scan.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/scan',
+    tokens: [[0,"dashboard"],[0,"scan"]],
+    types: placeholder as Registry['scan.show']['types'],
   },
-  'dashboard.destroy': {
+  'scan.award': {
+    methods: ["POST"],
+    pattern: '/dashboard/students/:studentId/points',
+    tokens: [[0,"dashboard"],[0,"students"],[1,"studentId"],[0,"points"]],
+    types: placeholder as Registry['scan.award']['types'],
+  },
+  'scan.undo': {
     methods: ["DELETE"],
-    pattern: '/dashboard/notes/:id',
-    tokens: [[0,"dashboard"],[0,"notes"],[1,"id"]],
-    types: placeholder as Registry['dashboard.destroy']['types'],
+    pattern: '/dashboard/points/:id',
+    tokens: [[0,"dashboard"],[0,"points"],[1,"id"]],
+    types: placeholder as Registry['scan.undo']['types'],
+  },
+  'students.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/students',
+    tokens: [[0,"dashboard"],[0,"students"]],
+    types: placeholder as Registry['students.index']['types'],
+  },
+  'students.cards': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/students/cards',
+    tokens: [[0,"dashboard"],[0,"students"],[0,"cards"]],
+    types: placeholder as Registry['students.cards']['types'],
+  },
+  'students.store_class': {
+    methods: ["POST"],
+    pattern: '/dashboard/classes',
+    tokens: [[0,"dashboard"],[0,"classes"]],
+    types: placeholder as Registry['students.store_class']['types'],
+  },
+  'students.import': {
+    methods: ["POST"],
+    pattern: '/dashboard/classes/:classId/students',
+    tokens: [[0,"dashboard"],[0,"classes"],[1,"classId"],[0,"students"]],
+    types: placeholder as Registry['students.import']['types'],
+  },
+  'students.store': {
+    methods: ["POST"],
+    pattern: '/dashboard/students',
+    tokens: [[0,"dashboard"],[0,"students"]],
+    types: placeholder as Registry['students.store']['types'],
+  },
+  'students.update': {
+    methods: ["PATCH"],
+    pattern: '/dashboard/students/:id',
+    tokens: [[0,"dashboard"],[0,"students"],[1,"id"]],
+    types: placeholder as Registry['students.update']['types'],
+  },
+  'students.destroy': {
+    methods: ["POST"],
+    pattern: '/dashboard/students/delete',
+    tokens: [[0,"dashboard"],[0,"students"],[0,"delete"]],
+    types: placeholder as Registry['students.destroy']['types'],
+  },
+  'reasons.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/dashboard/reasons',
+    tokens: [[0,"dashboard"],[0,"reasons"]],
+    types: placeholder as Registry['reasons.index']['types'],
+  },
+  'reasons.store': {
+    methods: ["POST"],
+    pattern: '/dashboard/reasons',
+    tokens: [[0,"dashboard"],[0,"reasons"]],
+    types: placeholder as Registry['reasons.store']['types'],
+  },
+  'reasons.update': {
+    methods: ["PATCH"],
+    pattern: '/dashboard/reasons/:id',
+    tokens: [[0,"dashboard"],[0,"reasons"],[1,"id"]],
+    types: placeholder as Registry['reasons.update']['types'],
+  },
+  'reasons.destroy': {
+    methods: ["DELETE"],
+    pattern: '/dashboard/reasons/:id',
+    tokens: [[0,"dashboard"],[0,"reasons"],[1,"id"]],
+    types: placeholder as Registry['reasons.destroy']['types'],
+  },
+  'reasons.order': {
+    methods: ["POST"],
+    pattern: '/dashboard/reasons/order',
+    tokens: [[0,"dashboard"],[0,"reasons"],[0,"order"]],
+    types: placeholder as Registry['reasons.order']['types'],
   },
   'tokens.index': {
     methods: ["GET","HEAD"],
@@ -284,23 +368,107 @@ const routes = {
     tokens: [[0,"admin"],[0,"users"],[1,"id"],[0,"suspension"]],
     types: placeholder as Registry['admin.suspension']['types'],
   },
-  'api.list_notes': {
+  'api.points_overview': {
     methods: ["GET"],
-    pattern: '/api/v1/notes',
-    tokens: [[0,"api"],[0,"v1"],[0,"notes"]],
-    types: placeholder as Registry['api.list_notes']['types'],
+    pattern: '/api/v1/overview',
+    tokens: [[0,"api"],[0,"v1"],[0,"overview"]],
+    types: placeholder as Registry['api.points_overview']['types'],
   },
-  'api.create_note': {
+  'api.list_classes': {
+    methods: ["GET"],
+    pattern: '/api/v1/classes',
+    tokens: [[0,"api"],[0,"v1"],[0,"classes"]],
+    types: placeholder as Registry['api.list_classes']['types'],
+  },
+  'api.create_class': {
     methods: ["POST"],
-    pattern: '/api/v1/notes',
-    tokens: [[0,"api"],[0,"v1"],[0,"notes"]],
-    types: placeholder as Registry['api.create_note']['types'],
+    pattern: '/api/v1/classes',
+    tokens: [[0,"api"],[0,"v1"],[0,"classes"]],
+    types: placeholder as Registry['api.create_class']['types'],
   },
-  'api.delete_note': {
+  'api.list_students': {
+    methods: ["GET"],
+    pattern: '/api/v1/students',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"]],
+    types: placeholder as Registry['api.list_students']['types'],
+  },
+  'api.find_student': {
+    methods: ["GET"],
+    pattern: '/api/v1/students/by-code/:code',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"],[0,"by-code"],[1,"code"]],
+    types: placeholder as Registry['api.find_student']['types'],
+  },
+  'api.create_student': {
+    methods: ["POST"],
+    pattern: '/api/v1/students',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"]],
+    types: placeholder as Registry['api.create_student']['types'],
+  },
+  'api.import_students': {
+    methods: ["POST"],
+    pattern: '/api/v1/classes/:classId/students',
+    tokens: [[0,"api"],[0,"v1"],[0,"classes"],[1,"classId"],[0,"students"]],
+    types: placeholder as Registry['api.import_students']['types'],
+  },
+  'api.update_student': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/students/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"],[1,"id"]],
+    types: placeholder as Registry['api.update_student']['types'],
+  },
+  'api.delete_students': {
+    methods: ["POST"],
+    pattern: '/api/v1/students/delete',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"],[0,"delete"]],
+    types: placeholder as Registry['api.delete_students']['types'],
+  },
+  'api.list_reasons': {
+    methods: ["GET"],
+    pattern: '/api/v1/reasons',
+    tokens: [[0,"api"],[0,"v1"],[0,"reasons"]],
+    types: placeholder as Registry['api.list_reasons']['types'],
+  },
+  'api.create_reason': {
+    methods: ["POST"],
+    pattern: '/api/v1/reasons',
+    tokens: [[0,"api"],[0,"v1"],[0,"reasons"]],
+    types: placeholder as Registry['api.create_reason']['types'],
+  },
+  'api.update_reason': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/reasons/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"reasons"],[1,"id"]],
+    types: placeholder as Registry['api.update_reason']['types'],
+  },
+  'api.delete_reason': {
     methods: ["DELETE"],
-    pattern: '/api/v1/notes/:id',
-    tokens: [[0,"api"],[0,"v1"],[0,"notes"],[1,"id"]],
-    types: placeholder as Registry['api.delete_note']['types'],
+    pattern: '/api/v1/reasons/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"reasons"],[1,"id"]],
+    types: placeholder as Registry['api.delete_reason']['types'],
+  },
+  'api.reorder_reasons': {
+    methods: ["POST"],
+    pattern: '/api/v1/reasons/order',
+    tokens: [[0,"api"],[0,"v1"],[0,"reasons"],[0,"order"]],
+    types: placeholder as Registry['api.reorder_reasons']['types'],
+  },
+  'api.award_points': {
+    methods: ["POST"],
+    pattern: '/api/v1/students/:studentId/points',
+    tokens: [[0,"api"],[0,"v1"],[0,"students"],[1,"studentId"],[0,"points"]],
+    types: placeholder as Registry['api.award_points']['types'],
+  },
+  'api.undo_points': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/points/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"points"],[1,"id"]],
+    types: placeholder as Registry['api.undo_points']['types'],
+  },
+  'api.list_points': {
+    methods: ["GET"],
+    pattern: '/api/v1/points',
+    tokens: [[0,"api"],[0,"v1"],[0,"points"]],
+    types: placeholder as Registry['api.list_points']['types'],
   },
   'api.list_errors': {
     methods: ["GET"],

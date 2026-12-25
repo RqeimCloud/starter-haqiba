@@ -14,12 +14,12 @@ test.group('error log and activity log', (group) => {
 
   test('an agent that sends a wrong input leaves a warning to read', async ({ client, assert }) => {
     const { token } = await tokenFor('agent@example.com')
-    await client.post('/api/v1/notes').bearerToken(token).json({})
-    await client.post('/api/v1/notes').bearerToken(token).json({})
+    await client.post('/api/v1/classes').bearerToken(token).json({})
+    await client.post('/api/v1/classes').bearerToken(token).json({})
 
     const row = await db.from('error_logs').where('source', 'api').firstOrFail()
     assert.equal(row.level, 'warning')
-    assert.equal(row.message, 'invalid input for create_note: body')
+    assert.equal(row.message, 'invalid input for create_class: name')
     assert.equal(row.count, 2)
   })
 
@@ -41,11 +41,11 @@ test.group('error log and activity log', (group) => {
 
   test('a write through the API names its door in the activity log', async ({ client, assert }) => {
     const { user, token } = await tokenFor('writer@example.com')
-    const created = await client.post('/api/v1/notes').bearerToken(token).json({ body: 'hi' })
+    const created = await client.post('/api/v1/classes').bearerToken(token).json({ name: 'hi' })
 
     const row = await db.from('activity_logs').where('user_id', user.id).firstOrFail()
     assert.equal(row.door, 'api')
-    assert.equal(row.action, 'create_note')
+    assert.equal(row.action, 'create_class')
     assert.equal(row.subject, String(created.body().data.id))
   })
 

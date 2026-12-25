@@ -8,6 +8,19 @@ import type { routes } from './index.ts'
 export type ParamValue = string | number | bigint | boolean
 
 export interface Registry {
+  'drive.media.serve': {
+    methods: ["GET","HEAD"]
+    pattern: '/media/*'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { '*': ParamValue[] }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
   'setup': {
     methods: ["GET","HEAD"]
     pattern: '/setup'
@@ -301,36 +314,205 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#operations/points').pointsOverview)['input']>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'dashboard.store': {
-    methods: ["POST"]
-    pattern: '/dashboard/notes'
+  'scan.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/dashboard/scan'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#operations/notes').createNote)['input']>>
+      body: {}
       paramsTuple: []
       params: {}
-      query: ExtractQuery<InferInput<(typeof import('#operations/notes').createNote)['input']>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['show']>>>
     }
   }
-  'dashboard.destroy': {
-    methods: ["DELETE"]
-    pattern: '/dashboard/notes/:id'
+  'scan.award': {
+    methods: ["POST"]
+    pattern: '/dashboard/students/:studentId/points'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#operations/notes').deleteNote)['input']>>
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { studentId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['award']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['award']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['award']>>>
+    }
+  }
+  'scan.undo': {
+    methods: ["DELETE"]
+    pattern: '/dashboard/points/:id'
+    types: {
+      body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#operations/notes').deleteNote)['input']>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['undo']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['undo']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scan_controller').default['undo']>>>
+    }
+  }
+  'students.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/dashboard/students'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#operations/classes').listStudents)['input']>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'students.cards': {
+    methods: ["GET","HEAD"]
+    pattern: '/dashboard/students/cards'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['cards']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['cards']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['cards']>>>
+    }
+  }
+  'students.store_class': {
+    methods: ["POST"]
+    pattern: '/dashboard/classes'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['storeClass']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['storeClass']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['storeClass']>>>
+    }
+  }
+  'students.import': {
+    methods: ["POST"]
+    pattern: '/dashboard/classes/:classId/students'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { classId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['import']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['import']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['import']>>>
+    }
+  }
+  'students.store': {
+    methods: ["POST"]
+    pattern: '/dashboard/students'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['store']>>>
+    }
+  }
+  'students.update': {
+    methods: ["PATCH"]
+    pattern: '/dashboard/students/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['update']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['update']>>>
+    }
+  }
+  'students.destroy': {
+    methods: ["POST"]
+    pattern: '/dashboard/students/delete'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['destroy']>>>
+    }
+  }
+  'reasons.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/dashboard/reasons'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['index']>>>
+    }
+  }
+  'reasons.store': {
+    methods: ["POST"]
+    pattern: '/dashboard/reasons'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['store']>>>
+    }
+  }
+  'reasons.update': {
+    methods: ["PATCH"]
+    pattern: '/dashboard/reasons/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['update']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['update']>>>
+    }
+  }
+  'reasons.destroy': {
+    methods: ["DELETE"]
+    pattern: '/dashboard/reasons/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['destroy']>>>
+    }
+  }
+  'reasons.order': {
+    methods: ["POST"]
+    pattern: '/dashboard/reasons/order'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['order']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['order']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reasons_controller').default['order']>>>
     }
   }
   'tokens.index': {
@@ -606,9 +788,9 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['suspension']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'api.list_notes': {
+  'api.points_overview': {
     methods: ["GET"]
-    pattern: '/api/v1/notes'
+    pattern: '/api/v1/overview'
     types: {
       body: {}
       paramsTuple: []
@@ -619,9 +801,22 @@ export interface Registry {
       rawResponse: ExtractRawResponse<unknown>
     }
   }
-  'api.create_note': {
+  'api.list_classes': {
+    methods: ["GET"]
+    pattern: '/api/v1/classes'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.create_class': {
     methods: ["POST"]
-    pattern: '/api/v1/notes'
+    pattern: '/api/v1/classes'
     types: {
       body: {}
       paramsTuple: []
@@ -632,13 +827,182 @@ export interface Registry {
       rawResponse: ExtractRawResponse<unknown>
     }
   }
-  'api.delete_note': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/notes/:id'
+  'api.list_students': {
+    methods: ["GET"]
+    pattern: '/api/v1/students'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.find_student': {
+    methods: ["GET"]
+    pattern: '/api/v1/students/by-code/:code'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { code: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.create_student': {
+    methods: ["POST"]
+    pattern: '/api/v1/students'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.import_students': {
+    methods: ["POST"]
+    pattern: '/api/v1/classes/:classId/students'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { classId: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.update_student': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/students/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.delete_students': {
+    methods: ["POST"]
+    pattern: '/api/v1/students/delete'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.list_reasons': {
+    methods: ["GET"]
+    pattern: '/api/v1/reasons'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.create_reason': {
+    methods: ["POST"]
+    pattern: '/api/v1/reasons'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.update_reason': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/reasons/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.delete_reason': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/reasons/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.reorder_reasons': {
+    methods: ["POST"]
+    pattern: '/api/v1/reasons/order'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.award_points': {
+    methods: ["POST"]
+    pattern: '/api/v1/students/:studentId/points'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { studentId: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.undo_points': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/points/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'api.list_points': {
+    methods: ["GET"]
+    pattern: '/api/v1/points'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
       query: {}
       response: unknown
       errorResponse: unknown

@@ -16,9 +16,13 @@ declare module '@adonisjs/inertia/types' {
     'auth/login': ExtractProps<(typeof import('../../inertia/pages/auth/login.vue'))['default']>
     'auth/reset_password': ExtractProps<(typeof import('../../inertia/pages/auth/reset_password.vue'))['default']>
     'auth/signup': ExtractProps<(typeof import('../../inertia/pages/auth/signup.vue'))['default']>
+    'dashboard/cards': ExtractProps<(typeof import('../../inertia/pages/dashboard/cards.vue'))['default']>
     'dashboard/files': ExtractProps<(typeof import('../../inertia/pages/dashboard/files.vue'))['default']>
     'dashboard/index': ExtractProps<(typeof import('../../inertia/pages/dashboard/index.vue'))['default']>
+    'dashboard/reasons': ExtractProps<(typeof import('../../inertia/pages/dashboard/reasons.vue'))['default']>
+    'dashboard/scan': ExtractProps<(typeof import('../../inertia/pages/dashboard/scan.vue'))['default']>
     'dashboard/settings': ExtractProps<(typeof import('../../inertia/pages/dashboard/settings.vue'))['default']>
+    'dashboard/students': ExtractProps<(typeof import('../../inertia/pages/dashboard/students.vue'))['default']>
     'dashboard/tokens': ExtractProps<(typeof import('../../inertia/pages/dashboard/tokens.vue'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.vue'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
