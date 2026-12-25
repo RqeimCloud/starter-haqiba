@@ -39,7 +39,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_DATABASE: Env.schema.string.optional(),
 
   // Rate limiting
-  LIMITER_STORE: Env.schema.enum.optional(['memory'] as const),
+  LIMITER_STORE: Env.schema.enum.optional(['database', 'memory'] as const),
 
   // Jobs run inside the web server unless this is false (then: `node ace jobs:work`)
   JOBS_IN_PROCESS: Env.schema.boolean.optional(),
@@ -57,12 +57,14 @@ export default await Env.create(new URL('../', import.meta.url), {
   /** How much each user may store in Files, in MB. Default 100. */
   UPLOAD_QUOTA_MB: Env.schema.number.optional(),
 
-  // Object storage: Rqeim sets these in production when the project's storage is on
+  // Object storage: Rqeim sets these when the project's storage is on (production, or a copy
+  // that asked for its own). AWS_URL is the bucket's public address: it serves `public/` keys only.
   AWS_ACCESS_KEY_ID: Env.schema.string.optional(),
   AWS_SECRET_ACCESS_KEY: Env.schema.string.optional(),
   AWS_ENDPOINT_URL: Env.schema.string.optional(),
   AWS_REGION: Env.schema.string.optional(),
   AWS_BUCKET: Env.schema.string.optional(),
+  AWS_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 
   // WhatsApp through gowa on the internal network (optional; see AGENTS.md)
   GOWA_URL: Env.schema.string.optional({ format: 'url', tld: false }),

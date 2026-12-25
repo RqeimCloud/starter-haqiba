@@ -273,11 +273,11 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   with no token table: a reset link is bound to the current password and dies once it changes;
   a confirmation link lasts 24 hours. `/auth/forgot-password` answers the same whether the email
   has an account or not.
-- **Files** go through `@adonisjs/drive` (`config/drive.ts`). Production uses the `s3` disk when
+- **Files** go through `@adonisjs/drive` (`config/drive.ts`). The app uses the `s3` disk when
   Rqeim's managed storage is on (it sets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
-  `AWS_ENDPOINT_URL`, `AWS_REGION`, `AWS_BUCKET`; copies and local development get none); without
-  them the `fs` disk sits on the `uploads` volume (`UPLOADS_DIR`) that Rqeim keeps across deploys
-  and archives daily. Read and write with `drive.use()` (`moveFromFs`, `getStream`, `delete`),
+  `AWS_ENDPOINT_URL`, `AWS_REGION`, `AWS_BUCKET` and `AWS_URL` in production; a copy gets its own
+  bucket only when the agent asks for one); without them the `fs` disk sits on the `uploads`
+  volume (`UPLOADS_DIR`) that Rqeim keeps across deploys and archives daily. Read and write with `drive.use()` (`moveFromFs`, `getStream`, `delete`),
   never with paths, so the disk is a config matter. The disk is private (`serveFiles: false`): a file
   reaches the browser only through a route that checks its owner. `/dashboard/files` shows the
   pattern: validate size and extension, store under a random key, keep the visitor's name only
@@ -285,12 +285,34 @@ the same wrong input, the fix is usually a clearer `description` or schema.
   (`Content-Disposition: attachment`, `no-store`), never inline. Each user may store
   `UPLOAD_QUOTA_MB` (default 100) in all, so one account cannot fill the disk; the page shows
   how much is used.
+- **Public images** (an avatar, a product photo, a picture on the site) go through
+  `storePublicImage` (`app/services/public_files.ts`): it makes the image small, stores it under
+  `public/` in the bucket (the only keys `AWS_URL` serves) or on the `media` disk without storage,
+  and returns the **whole link**, which is what the database keeps. A copy starts with
+  production's data, so it shows production's images from their own address without copying a
+  file, and it can never change them. Never keep a private file (a document, an invoice, an ID)
+  this way: those stay on the private disk behind an owner check, as Files does.
 - **Images are made small on upload, never per visit.** Every image upload goes through
   `optimizeImage` (`app/services/images.ts`, sharp): upright, at most 2560 px on its longer side,
   WebP at quality 80, without metadata, and only that is stored; the original is not kept. sharp
   works off the JavaScript thread, so requests keep flowing while it runs. Use it for any new
   image upload (an avatar, a product photo), and in pages give each `<img>` `width`, `height`,
   `alt`, and `loading="lazy"` `decoding="async"` except the first one seen.
+
+## Written for two machines
+
+The app is written from its first day as if two copies of it served visitors at once, so that
+running more is only a setting later:
+
+- Sessions in the cookie (`SESSION_DRIVER=cookie`, the default) or the database, never in memory.
+- Rate limits in the database (`LIMITER_STORE=database`, the default; `rate_limits` table). No
+  cache, counter or lock kept in the process: the database holds it.
+- Files in object storage or on the `uploads` volume through Drive, never written anywhere else.
+  SQLite stays the database until the app moves to PostgreSQL («Moving to PostgreSQL»).
+- Jobs in the `jobs` table (above): any machine may run them, once each.
+- Live updates (`@adonisjs/transmit`) on one machine need nothing more; across machines, add Redis
+  from Rqeim's services and set transmit's Redis transport
+  (`@adonisjs/transmit/transports/redis`).
 
 ## Search engines and legal pages
 

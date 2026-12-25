@@ -13,6 +13,8 @@
 process.env.NODE_ENV = 'test'
 // The session API client keeps sessions in memory, whatever the machine's own setting is.
 process.env.SESSION_DRIVER = 'memory'
+// Limits in memory too: each test clears them, and no test needs them shared.
+process.env.LIMITER_STORE = 'memory'
 // Known answers whatever the machine's .env says: one admin, no email, no WhatsApp.
 process.env.ADMIN_EMAILS = 'admin@example.com'
 process.env.SMTP_HOST = ''
