@@ -40,7 +40,7 @@ const print = () => window.print()
         :key="student.id"
         class="flex break-inside-avoid flex-col items-center gap-2 rounded-xl border bg-white p-3 text-center text-[#0b2a2b]"
       >
-        <img src="/icons/icon-192.png" alt="" width="28" height="28" class="size-7" />
+        <img :src="'/icons/icon-192.png'" alt="" width="28" height="28" class="size-7" />
         <p class="w-full text-sm leading-6 font-bold break-words">{{ student.fullName }}</p>
         <p class="text-xs text-[#4b6264]">
           {{ student.className }}

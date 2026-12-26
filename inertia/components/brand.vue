@@ -10,7 +10,7 @@ const { t } = useI18n()
 <template>
   <Link route="home" class="flex items-center gap-2 font-semibold tracking-tight">
     <img
-      src="/icons/icon-192.png"
+      :src="'/icons/icon-192.png'"
       alt=""
       :class="['shrink-0 rounded-[22%]', compact ? 'size-10' : 'size-8']"
       width="40"
