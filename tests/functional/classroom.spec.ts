@@ -62,6 +62,8 @@ test.group('classroom', (group) => {
   })
 
   test('a new account starts with the reasons, in its language', async ({ client, assert }) => {
+    // The app is installed: with no account at all every door leads to /setup.
+    await User.create({ email: 'owner@example.com', password: 'secret-password' })
     await client
       .post('/auth/signup')
       .header('accept-language', 'ar')
