@@ -2,15 +2,18 @@
 # An exact Node version: a moving tag changes the base under the layer cache and rebuilds every step.
 FROM node:24.22.1-alpine AS deps
 WORKDIR /app
-# better-sqlite3 compiles from source when no prebuilt binary matches this Node; only this stage has the tools.
-RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --no-audit --no-fund && npm cache clean --force
 
 # Production dependencies come from the lock file alone, so a commit that only changes code reuses
 # this layer instead of installing again. Pruning needs no network and runs beside the build.
+# npm keeps a development package when a server package names it as an optional peer (TypeScript,
+# Vue: `devOptional` in the lock file), and Vite, which @adonisjs/vite loads in development only.
 FROM deps AS production-deps
-RUN npm prune --omit=dev --no-audit --no-fund
+RUN npm prune --omit=dev --no-audit --no-fund \
+  && node -e "for (const [path, { devOptional }] of Object.entries(require('./package-lock.json').packages)) if (devOptional) fs.rmSync(path, { recursive: true, force: true })" \
+  && rm -rf node_modules/vite node_modules/@voidzero-dev node_modules/lightningcss* node_modules/better-sqlite3/deps node_modules/better-sqlite3/src \
+  && find node_modules -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
 
 # Development: a Rqeim Cloud copy in «dev» mode builds this stage only (`--target dev`) and mounts
 # its live files over /app, so an edit shows in the copy's address within seconds. Rebuilt only
@@ -29,10 +32,10 @@ FROM node:24.22.1-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 # Client libraries are devDependencies: Vite already bundled them into public/assets.
-COPY --from=production-deps /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/build ./
+COPY --link --from=production-deps /app/node_modules ./node_modules
+COPY --link --from=build --chown=1000:1000 /app/build ./
 RUN mkdir -p storage/data storage/uploads && chown node:node storage/data storage/uploads
 USER node
 EXPOSE 3333
-# Migrations run before the app takes visitors; a failed one fails the deploy.
-CMD ["sh", "-c", "node ace migration:run --force && node bin/server.js"]
+# The server runs the migrations before it takes visitors (start/migrate.ts); a failed one fails the deploy.
+CMD ["node", "bin/server.js"]
