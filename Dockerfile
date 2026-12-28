@@ -9,13 +9,12 @@ RUN npm ci --no-audit --no-fund && npm cache clean --force
 
 # Production dependencies come from the lock file alone, so a commit that only changes code reuses
 # this layer instead of installing again. Pruning needs no network and runs beside the build.
-# npm keeps a development package when a server package names it as an optional peer (TypeScript,
-# Vue: `devOptional` in the lock file), and Vite, which @adonisjs/vite loads in development only.
+# npm keeps the build tools that a server package names as a peer; nothing loads them in production.
 FROM deps AS production-deps
 RUN npm prune --omit=dev --no-audit --no-fund \
-  && node -e "for (const [path, { devOptional }] of Object.entries(require('./package-lock.json').packages)) if (devOptional) fs.rmSync(path, { recursive: true, force: true })" \
-  && rm -rf node_modules/vite node_modules/@voidzero-dev node_modules/lightningcss* node_modules/better-sqlite3/deps node_modules/better-sqlite3/src \
-  && find node_modules -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
+  && cd node_modules \
+  && rm -rf vite @voidzero-dev lightningcss* typescript vue-tsc @volar @ts-morph @ast-grep better-sqlite3/deps better-sqlite3/src \
+  && find . -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
 
 # Development: a Rqeim Cloud copy in «dev» mode builds this stage only (`--target dev`) and mounts
 # its live files over /app, so an edit shows in the copy's address within seconds. Rebuilt only
