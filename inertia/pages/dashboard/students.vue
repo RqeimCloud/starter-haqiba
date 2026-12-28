@@ -4,6 +4,10 @@ import { Head, router } from '@inertiajs/vue3'
 import { Form, Link } from '@adonisjs/inertia/vue'
 import { History, Pencil, Plus, Printer, Search, Trash2, Users, X } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
+import { Textarea } from '~/components/ui/textarea'
+import { Checkbox } from '~/components/ui/checkbox'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
+import { NativeSelect } from '~/components/ui/native_select'
 import AwardList from '~/components/award_list.vue'
 import StudentAvatar from '~/components/student_avatar.vue'
 import { Button, buttonVariants } from '~/components/ui/button'
@@ -48,7 +52,6 @@ function find() {
 }
 
 function deleteSelected() {
-  if (!window.confirm(t('students.deleteConfirm', { count: selected.value.length }))) return
   router.post(
     urlFor('students.destroy'),
     { ids: selected.value },
@@ -72,28 +75,28 @@ const cardsLink = computed(() =>
     <p class="text-muted-foreground mt-1 max-w-prose">{{ t('students.lead') }}</p>
 
     <nav class="mt-6 flex flex-wrap gap-2" :aria-label="t('students.class')">
-      <button
+      <Button
         type="button"
-        :class="buttonVariants({ variant: classId ? 'outline' : 'default', size: 'sm' })"
+        size="sm"
+        :variant="classId ? 'outline' : 'default'"
         :aria-pressed="!classId"
         @click="show(null)"
       >
         {{ t('students.allClasses') }}
-      </button>
-      <button
+      </Button>
+      <Button
         v-for="item in classes"
         :key="item.id"
         type="button"
-        :class="
-          buttonVariants({ variant: classId === item.id ? 'default' : 'outline', size: 'sm' })
-        "
+        size="sm"
+        :variant="classId === item.id ? 'default' : 'outline'"
         :aria-pressed="classId === item.id"
         @click="show(item.id)"
       >
         <span class="size-2 rounded-full" :style="{ backgroundColor: item.color ?? undefined }" />
         {{ item.name }}
         <span class="opacity-70 tabular-nums">{{ item.students }}</span>
-      </button>
+      </Button>
     </nav>
 
     <div class="mt-4 grid gap-3 md:grid-cols-3">
@@ -137,12 +140,7 @@ const cardsLink = computed(() =>
           <Label for="student-no">{{ t('students.studentNo') }}</Label>
           <Input id="student-no" name="studentNo" maxlength="40" dir="ltr" class="h-10" />
           <Label for="student-class">{{ t('students.class') }}</Label>
-          <select
-            id="student-class"
-            name="classId"
-            required
-            class="border-input bg-background h-10 rounded-md border px-3"
-          >
+          <NativeSelect id="student-class" name="classId" required class="h-10">
             <option
               v-for="item in classes"
               :key="item.id"
@@ -151,7 +149,7 @@ const cardsLink = computed(() =>
             >
               {{ item.name }}
             </option>
-          </select>
+          </NativeSelect>
           <Button type="submit" :disabled="processing">{{ t('students.add') }}</Button>
         </Form>
       </details>
@@ -168,13 +166,7 @@ const cardsLink = computed(() =>
           v-slot="{ processing }"
         >
           <p class="text-muted-foreground text-sm">{{ t('students.importLead') }}</p>
-          <textarea
-            name="text"
-            required
-            rows="5"
-            :aria-label="t('students.import')"
-            class="border-input bg-background rounded-md border p-3"
-          />
+          <Textarea name="text" required rows="5" :aria-label="t('students.import')" />
           <p class="text-muted-foreground text-xs">
             {{ t('students.class') }}:
             {{ (classes.find((item) => item.id === classId) ?? classes[0]).name }}
@@ -205,9 +197,17 @@ const cardsLink = computed(() =>
         <a :href="cardsLink" :class="buttonVariants({ variant: 'outline' })">
           <Printer />{{ selected.length ? t('students.printSelected') : t('students.printClass') }}
         </a>
-        <Button v-if="selected.length" variant="destructive" @click="deleteSelected">
-          <Trash2 />{{ t('students.deleteSelected', { count: selected.length }) }}
-        </Button>
+        <ConfirmDialog
+          v-if="selected.length"
+          :title="t('students.deleteTitle', { count: selected.length })"
+          :description="t('students.deleteText')"
+          :action="t('students.delete')"
+          @confirm="deleteSelected"
+        >
+          <Button variant="destructive">
+            <Trash2 />{{ t('students.deleteSelected', { count: selected.length }) }}
+          </Button>
+        </ConfirmDialog>
       </div>
 
       <Card class="mt-4 py-0">
@@ -218,11 +218,9 @@ const cardsLink = computed(() =>
           <ul v-else class="divide-y">
             <li v-for="student in students.items" :key="student.id" class="px-4 py-3">
               <div v-if="editing !== student.id" class="flex items-center gap-3">
-                <input
+                <Checkbox
                   v-model="selected"
-                  type="checkbox"
                   :value="student.id"
-                  class="accent-primary size-4 shrink-0"
                   :aria-label="t('students.select', { name: student.fullName })"
                 />
                 <StudentAvatar :name="student.fullName" :color="student.avatarColor" />
@@ -281,11 +279,7 @@ const cardsLink = computed(() =>
                   :aria-label="t('students.studentNo')"
                   class="h-10"
                 />
-                <select
-                  name="classId"
-                  :aria-label="t('students.class')"
-                  class="border-input bg-background h-10 rounded-md border px-3"
-                >
+                <NativeSelect name="classId" :aria-label="t('students.class')" class="h-10">
                   <option
                     v-for="item in classes"
                     :key="item.id"
@@ -294,7 +288,7 @@ const cardsLink = computed(() =>
                   >
                     {{ item.name }}
                   </option>
-                </select>
+                </NativeSelect>
                 <Button type="submit" :disabled="processing">{{ t('students.save') }}</Button>
                 <Button type="button" variant="ghost" @click="editing = null">
                   {{ t('students.cancel') }}

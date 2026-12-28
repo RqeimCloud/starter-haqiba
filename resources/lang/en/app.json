@@ -190,7 +190,6 @@
     "updated": "{fullName}'s details saved.",
     "delete": "Delete",
     "deleteSelected": "Delete selected ({count})",
-    "deleteConfirm": "{count} will be deleted with their whole points history, and this cannot be undone. Continue?",
     "deleted": "{deleted} deleted.",
     "select": "Select {name}",
     "points": "Points",
@@ -203,7 +202,9 @@
     "emptyClasses": "Create a class first, then add its students.",
     "previous": "Previous",
     "next": "Next",
-    "count": "{count} students"
+    "count": "{count} students",
+    "deleteTitle": "Delete {count} students?",
+    "deleteText": "They are deleted with all their points history. This cannot be undone."
   },
   "cards": {
     "title": "Student cards",
@@ -228,7 +229,6 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
-    "deleteConfirm": "Delete \"{label}\"? Points already given with it stay.",
     "saved": "Reason saved.",
     "deleted": "Reason deleted.",
     "ordered": "Order saved.",
@@ -245,7 +245,9 @@
       "misbehaviour": "Misbehaviour",
       "homeworkMissing": "Homework missing",
       "disruption": "Disrupting the class"
-    }
+    },
+    "deleteTitle": "Delete “{label}”?",
+    "deleteText": "Points already given with it stay."
   },
   "refusals": {
     "create_student": "That class does not exist.",

@@ -190,7 +190,6 @@
     "updated": "حُفظت بيانات {fullName}.",
     "delete": "احذف",
     "deleteSelected": "احذف المحدد ({count})",
-    "deleteConfirm": "سيُحذف {count} مع كل سجل نقاطهم، ولا يمكن التراجع. متابعة؟",
     "deleted": "حُذف {deleted}.",
     "select": "تحديد {name}",
     "points": "النقاط",
@@ -203,7 +202,9 @@
     "emptyClasses": "أنشئ فصلًا أولًا، ثم أضف طلابه.",
     "previous": "السابق",
     "next": "التالي",
-    "count": "{count} طالب"
+    "count": "{count} طالب",
+    "deleteTitle": "حذف {count} من الطلاب؟",
+    "deleteText": "يُحذفون مع كل سجل نقاطهم، ولا يمكن التراجع."
   },
   "cards": {
     "title": "بطاقات الطلاب",
@@ -228,7 +229,6 @@
     "cancel": "إلغاء",
     "edit": "تعديل",
     "delete": "احذف",
-    "deleteConfirm": "حذف «{label}»؟ النقاط التي أُعطيت به تبقى.",
     "saved": "حُفظ السبب.",
     "deleted": "حُذف السبب.",
     "ordered": "حُفظ الترتيب.",
@@ -245,7 +245,9 @@
       "misbehaviour": "إخلال بالسلوك",
       "homeworkMissing": "عدم أداء الواجب",
       "disruption": "تشويش في الصف"
-    }
+    },
+    "deleteTitle": "حذف «{label}»؟",
+    "deleteText": "النقاط التي أُعطيت به تبقى."
   },
   "refusals": {
     "create_student": "هذا الفصل غير موجود.",

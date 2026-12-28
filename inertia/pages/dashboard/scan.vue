@@ -5,6 +5,7 @@ import { Form, Link } from '@adonisjs/inertia/vue'
 import { ScanLine, Search, UserRound } from '@lucide/vue'
 import { AnimatePresence, MotionConfig, motion } from 'motion-v'
 import AppLayout from '~/layouts/app.vue'
+import { NativeSelect } from '~/components/ui/native_select'
 import AwardList from '~/components/award_list.vue'
 import CardScanner from '~/components/card_scanner.vue'
 import StudentAvatar from '~/components/student_avatar.vue'
@@ -138,6 +139,7 @@ function pick() {
                       v-slot="{ processing }"
                     >
                       <input type="hidden" name="reasonId" :value="reason.id" />
+                      <!-- conventions-ok: a reward tile, not a button of the kit. -->
                       <button
                         type="submit"
                         :disabled="processing"
@@ -204,17 +206,17 @@ function pick() {
             <form class="flex flex-wrap items-end gap-2" @submit.prevent="pick">
               <div class="grid gap-1.5">
                 <Label for="pick-class">{{ t('students.class') }}</Label>
-                <select
+                <NativeSelect
                   id="pick-class"
                   v-model="pickedClass"
-                  class="border-input bg-background h-10 min-w-40 rounded-md border px-3"
+                  class="h-10 min-w-40"
                   @change="pick"
                 >
                   <option value="">{{ t('scan.chooseClass') }}</option>
                   <option v-for="item in classes" :key="item.id" :value="String(item.id)">
                     {{ item.name }}
                   </option>
-                </select>
+                </NativeSelect>
               </div>
               <div v-if="pickedClass" class="grid flex-1 gap-1.5">
                 <Label for="pick-search">{{ t('scan.search') }}</Label>

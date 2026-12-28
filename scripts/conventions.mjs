@@ -1,7 +1,8 @@
 /**
  * The rules of AGENTS.md that a machine can check, in about a second: `npm run check` runs them
  * first. Each finding says where it is and what to do instead. A real exception carries a comment
- * on its line or the line above: `conventions-ok: <why>`.
+ * on its line or the line above: `conventions-ok: <why>`. A file that is one as a whole says so
+ * anywhere in it: `conventions-ok-file: <rule>: <why>`.
  *
  * Add a rule here when the same mistake comes back a second time: a rule that runs is kept, a
  * sentence in a document is forgotten.
@@ -20,6 +21,7 @@ const walk = (folder) =>
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
 function report(path, text, index, rule, advice) {
+  if (new RegExp(`conventions-ok-file: ${rule}: \\S`).test(text)) return
   const line = text.slice(0, index).split('\n').length
   const lines = text.split('\n')
   if (/conventions-ok: \S/.test(`${lines[line - 2] ?? ''}\n${lines[line - 1]}`)) return
@@ -63,6 +65,22 @@ function rawControl(path, text) {
   }
 }
 
+/** The kit's fields hold their own value, so a plain `value` or `checked` is shown as empty. */
+function initialValue(path, text) {
+  for (const match of text.matchAll(/<(Input|Checkbox)\b[^>]*/g)) {
+    const [tag, name] = match
+    if (name === 'Checkbox' ? !/\s:?checked\b/.test(tag) : !/\s:?value=/.test(tag)) continue
+    const advice = name === 'Checkbox' ? ':model-value' : ':default-value'
+    report(
+      path,
+      text,
+      match.index,
+      'initial-value',
+      `give <${name}> its first value with ${advice}`
+    )
+  }
+}
+
 /** An address is a route name, so renaming a route is a type error and not a dead link. */
 function handUrl(path, text) {
   const advice = "use the route's name: route=\"…\", urlFor('…') or toRoute('…')"
@@ -93,6 +111,8 @@ function direction(path, text) {
 
 /** Deleting asks first; a form that asks for the password already does. */
 function deleteAsks(path, text) {
+  for (const match of text.matchAll(/\bwindow\.confirm\(/g))
+    report(path, text, match.index, 'delete', 'ask with <ConfirmDialog>, not the browser')
   for (const match of text.matchAll(/<Form\b[^>]*\broute="[\w.]*\.destroy"/g)) {
     const end = text.indexOf('</Form>', match.index)
     const form = text.slice(match.index, end)
@@ -186,6 +206,7 @@ for (const path of client) {
   const text = read(path)
   if (/^inertia\/(?:pages|layouts)\//.test(path)) rawControl(path, text)
   deleteAsks(path, text)
+  initialValue(path, text)
 }
 for (const path of [...client, ...kit]) if (path.endsWith('.vue')) direction(path, read(path))
 for (const path of server) {

@@ -4,9 +4,10 @@ import { Head, router, usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import { Medal, ScanLine, Sparkles, TrendingDown, TrendingUp, Trophy, Users } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
+import { NativeSelect } from '~/components/ui/native_select'
 import AwardList from '~/components/award_list.vue'
 import StudentAvatar from '~/components/student_avatar.vue'
-import { buttonVariants } from '~/components/ui/button'
+import { Button, buttonVariants } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -118,16 +119,12 @@ const rankClass = (index: number) =>
     <form class="mt-6 flex flex-wrap items-end gap-3" @submit.prevent="apply">
       <div class="grid gap-1.5">
         <Label for="board-class">{{ t('dashboard.class') }}</Label>
-        <select
-          id="board-class"
-          v-model="filters.classId"
-          class="border-input bg-background h-10 min-w-40 rounded-md border px-3"
-        >
+        <NativeSelect id="board-class" v-model="filters.classId" class="h-10 min-w-40">
           <option value="">{{ t('dashboard.allClasses') }}</option>
           <option v-for="item in classes" :key="item.id" :value="String(item.id)">
             {{ item.name }}
           </option>
-        </select>
+        </NativeSelect>
       </div>
       <div class="grid gap-1.5">
         <Label for="board-from">{{ t('dashboard.from') }}</Label>
@@ -137,9 +134,7 @@ const rankClass = (index: number) =>
         <Label for="board-to">{{ t('dashboard.to') }}</Label>
         <Input id="board-to" v-model="filters.to" type="date" class="h-10" />
       </div>
-      <button type="submit" :class="buttonVariants({ variant: 'secondary', class: 'h-10' })">
-        {{ t('dashboard.apply') }}
-      </button>
+      <Button type="submit" variant="secondary" class="h-10">{{ t('dashboard.apply') }}</Button>
     </form>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2">

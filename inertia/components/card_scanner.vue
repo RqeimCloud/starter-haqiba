@@ -60,6 +60,7 @@ async function start() {
     scanning.value = true
     frame = requestAnimationFrame(detect)
   } catch {
+    // No camera, or the teacher refused it: the card's code can be typed instead.
     error.value = t('scan.cameraDenied')
     stop()
   }

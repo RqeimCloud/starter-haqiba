@@ -2,9 +2,12 @@
 import type { HTMLAttributes } from 'vue'
 import { cn } from '~/lib/utils'
 
-/** The browser's own checkbox: a form sends it like any other field. */
+/**
+ * The browser's own checkbox: a form sends it like any other field. With `value`, `v-model` may be
+ * the list of the chosen values. Checked from the start: `:model-value`, never `:checked`.
+ */
 const props = defineProps<{ class?: HTMLAttributes['class'] }>()
-const model = defineModel<boolean>()
+const model = defineModel<boolean | (string | number)[]>()
 </script>
 
 <template>

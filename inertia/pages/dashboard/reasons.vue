@@ -4,6 +4,7 @@ import { Head, router } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import { ArrowDown, ArrowUp, ListChecks, Pencil, Trash2 } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
@@ -25,7 +26,6 @@ function move(index: number, by: -1 | 1) {
 }
 
 function remove(reason: ReasonItem) {
-  if (!window.confirm(t('reasons.deleteConfirm', { label: reason.label }))) return
   router.delete(urlFor('reasons.destroy', { id: reason.id }), { preserveScroll: true })
 }
 </script>
@@ -87,14 +87,16 @@ function remove(reason: ReasonItem) {
               >
                 <Pencil />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                :aria-label="t('reasons.delete')"
-                @click="remove(reason)"
+              <ConfirmDialog
+                :title="t('reasons.deleteTitle', { label: reason.label })"
+                :description="t('reasons.deleteText')"
+                :action="t('reasons.delete')"
+                @confirm="remove(reason)"
               >
-                <Trash2 />
-              </Button>
+                <Button variant="ghost" size="icon-sm" :aria-label="t('reasons.delete')">
+                  <Trash2 />
+                </Button>
+              </ConfirmDialog>
             </div>
             <Form
               v-else
@@ -136,6 +138,7 @@ function remove(reason: ReasonItem) {
                     :key="name"
                     class="has-checked:border-primary has-checked:bg-primary/10 grid size-10 cursor-pointer place-items-center rounded-lg border"
                   >
+                    <!-- conventions-ok: the label around it is the control. -->
                     <input
                       type="radio"
                       name="icon"
@@ -158,6 +161,7 @@ function remove(reason: ReasonItem) {
                     class="has-checked:ring-primary grid size-8 cursor-pointer place-items-center rounded-full ring-2 ring-transparent ring-offset-2"
                     :style="{ backgroundColor: color }"
                   >
+                    <!-- conventions-ok: the label around it is the control. -->
                     <input
                       type="radio"
                       name="color"
