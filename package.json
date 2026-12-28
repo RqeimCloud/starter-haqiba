@@ -99,6 +99,7 @@
   },
   "allowScripts": {
     "@swc/core": true,
+    "better-sqlite3": false,
     "fsevents": true
   },
   "hotHook": {

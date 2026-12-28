@@ -3,6 +3,8 @@
 FROM node:24.22.1-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+# better-sqlite3 ships its Alpine binary, so no compiler is installed; package.json's allowScripts
+# keeps npm from starting node-gyp for it, which would ask for Python.
 RUN npm ci --no-audit --no-fund && npm cache clean --force
 
 # Production dependencies come from the lock file alone, so a commit that only changes code reuses
