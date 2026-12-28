@@ -5,10 +5,12 @@ import { Form, Link } from '@adonisjs/inertia/vue'
 import { Search } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import AdminTabs from '~/components/admin_tabs.vue'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
+import { NativeSelect } from '~/components/ui/native_select'
 import {
   Table,
   TableBody,
@@ -120,18 +122,18 @@ const submitSearch = (event: Event) => {
                   :params="{ id: user.id }"
                   v-slot="{ processing, submit }"
                 >
-                  <select
+                  <NativeSelect
                     name="role"
                     :value="user.role"
                     :disabled="processing"
                     :aria-label="t('admin.role')"
-                    class="border-input bg-background h-8 rounded-md border px-2 text-sm"
+                    class="h-8"
                     @change="submit()"
                   >
                     <option v-for="role in roles" :key="role" :value="role">
                       {{ t(`admin.roles.${role}`) }}
                     </option>
-                  </select>
+                  </NativeSelect>
                 </Form>
                 <span v-else>
                   {{ t(`admin.roles.${user.role}`) }}
@@ -148,7 +150,7 @@ const submitSearch = (event: Event) => {
                   v-if="canChange(user)"
                   route="admin.suspension"
                   :params="{ id: user.id }"
-                  v-slot="{ processing }"
+                  v-slot="{ processing, submit }"
                 >
                   <input
                     type="hidden"
@@ -156,12 +158,24 @@ const submitSearch = (event: Event) => {
                     :value="user.suspended ? 'false' : 'true'"
                   />
                   <Button
+                    v-if="user.suspended"
                     type="submit"
                     size="sm"
-                    :variant="user.suspended ? 'outline' : 'ghost'"
+                    variant="outline"
                     :disabled="processing"
-                    >{{ user.suspended ? t('admin.restore') : t('admin.suspend') }}</Button
+                    >{{ t('admin.restore') }}</Button
                   >
+                  <ConfirmDialog
+                    v-else
+                    :title="t('admin.suspendTitle', { email: user.email })"
+                    :description="t('admin.suspendText')"
+                    :action="t('admin.suspend')"
+                    @confirm="submit()"
+                  >
+                    <Button type="button" size="sm" variant="ghost" :disabled="processing">{{
+                      t('admin.suspend')
+                    }}</Button>
+                  </ConfirmDialog>
                 </Form>
               </TableCell>
             </TableRow>

@@ -7,6 +7,23 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class ActivityLogSchema extends BaseModel {
+  static $columns = ['action', 'createdAt', 'door', 'id', 'subject', 'userId'] as const
+  $columns = ActivityLogSchema.$columns
+  @column()
+  declare action: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare door: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare subject: string | null
+  @column()
+  declare userId: number | null
+}
+
 export class AuthAccessTokenSchema extends BaseModel {
   static $columns = [
     'abilities',
@@ -23,7 +40,7 @@ export class AuthAccessTokenSchema extends BaseModel {
   $columns = AuthAccessTokenSchema.$columns
   @column()
   declare abilities: string
-  @column.dateTime()
+  @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column.dateTime()
   declare expiresAt: DateTime | null
@@ -39,8 +56,86 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare tokenableId: number
   @column()
   declare type: string
-  @column.dateTime()
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class ErrorLogSchema extends BaseModel {
+  static $columns = [
+    'count',
+    'fingerprint',
+    'firstSeenAt',
+    'id',
+    'lastSeenAt',
+    'level',
+    'message',
+    'resolvedAt',
+    'source',
+    'stack',
+    'url',
+    'userId',
+  ] as const
+  $columns = ErrorLogSchema.$columns
+  @column()
+  declare count: number
+  @column()
+  declare fingerprint: string
+  @column.dateTime()
+  declare firstSeenAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare lastSeenAt: DateTime
+  @column()
+  declare level: string
+  @column()
+  declare message: string
+  @column.dateTime()
+  declare resolvedAt: DateTime | null
+  @column()
+  declare source: string
+  @column()
+  declare stack: string | null
+  @column()
+  declare url: string | null
+  @column()
+  declare userId: number | null
+}
+
+export class JobSchema extends BaseModel {
+  static $columns = [
+    'attempts',
+    'createdAt',
+    'failedAt',
+    'id',
+    'lastError',
+    'lockedAt',
+    'maxAttempts',
+    'name',
+    'payload',
+    'runAt',
+  ] as const
+  $columns = JobSchema.$columns
+  @column()
+  declare attempts: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare failedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lastError: string | null
+  @column.dateTime()
+  declare lockedAt: DateTime | null
+  @column()
+  declare maxAttempts: number
+  @column()
+  declare name: string
+  @column()
+  declare payload: any
+  @column.dateTime()
+  declare runAt: DateTime
 }
 
 export class NoteSchema extends BaseModel {
@@ -58,10 +153,21 @@ export class NoteSchema extends BaseModel {
   declare userId: number
 }
 
+export class RateLimitSchema extends BaseModel {
+  static $columns = ['expire', 'key', 'points'] as const
+  $columns = RateLimitSchema.$columns
+  @column()
+  declare expire: bigint | number | null
+  @column({ isPrimary: true })
+  declare key: string
+  @column()
+  declare points: number
+}
+
 export class RememberMeTokenSchema extends BaseModel {
   static $columns = ['createdAt', 'expiresAt', 'hash', 'id', 'tokenableId', 'updatedAt'] as const
   $columns = RememberMeTokenSchema.$columns
-  @column.dateTime()
+  @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime()
   declare expiresAt: DateTime
@@ -71,7 +177,7 @@ export class RememberMeTokenSchema extends BaseModel {
   declare id: number
   @column()
   declare tokenableId: number
-  @column.dateTime()
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
 

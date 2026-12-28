@@ -4,6 +4,7 @@ import { Form } from '@adonisjs/inertia/vue'
 import { Trash2 } from '@lucide/vue'
 import { AnimatePresence, motion } from 'motion-v'
 import AppLayout from '~/layouts/app.vue'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Card, CardContent } from '~/components/ui/card'
@@ -66,16 +67,25 @@ const { t, date } = useI18n()
                 <p class="break-words">{{ note.body }}</p>
                 <p class="text-muted-foreground mt-1 text-xs">{{ date(note.createdAt) }}</p>
               </div>
-              <Form route="dashboard.destroy" :params="{ id: note.id }" v-slot="{ processing }">
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon-sm"
-                  :disabled="processing"
-                  :aria-label="t('dashboard.delete')"
-                >
-                  <Trash2 />
-                </Button>
+              <Form
+                route="dashboard.destroy"
+                :params="{ id: note.id }"
+                v-slot="{ processing, submit }"
+              >
+                <ConfirmDialog
+                  :title="t('dashboard.deleteTitle')"
+                  :description="t('dashboard.deleteText')"
+                  :action="t('dashboard.delete')"
+                  @confirm="submit()"
+                  ><Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    :disabled="processing"
+                    :aria-label="t('dashboard.delete')"
+                  >
+                    <Trash2 /> </Button
+                ></ConfirmDialog>
               </Form>
             </motion.li>
           </AnimatePresence>

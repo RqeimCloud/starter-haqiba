@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
@@ -105,15 +106,20 @@ const size = (bytes: number) =>
                 :aria-label="`${t('files.download')} ${file.name}`"
                 ><Download
               /></a>
-              <Form route="files.destroy" :params="{ id: file.id }" v-slot="{ processing }">
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon"
-                  :disabled="processing"
-                  :aria-label="`${t('files.delete')} ${file.name}`"
-                  ><Trash2
-                /></Button>
+              <Form route="files.destroy" :params="{ id: file.id }" v-slot="{ processing, submit }">
+                <ConfirmDialog
+                  :title="t('files.deleteTitle', { name: file.name })"
+                  :description="t('files.deleteText')"
+                  :action="t('files.delete')"
+                  @confirm="submit()"
+                  ><Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    :disabled="processing"
+                    :aria-label="`${t('files.delete')} ${file.name}`"
+                    ><Trash2 /></Button
+                ></ConfirmDialog>
               </Form>
             </div>
           </li>

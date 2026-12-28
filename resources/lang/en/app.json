@@ -119,7 +119,9 @@
     "delete": "Delete",
     "empty": "No notes yet.",
     "saved": "Note saved.",
-    "deleted": "Note deleted."
+    "deleted": "Note deleted.",
+    "deleteTitle": "Delete this note?",
+    "deleteText": "It is deleted for good and cannot be brought back."
   },
   "tokens": {
     "title": "Access tokens",
@@ -136,7 +138,9 @@
     "lastUsed": "Last used",
     "never": "Never used",
     "connect": "Connect",
-    "connectLead": "Add the MCP server to your agent with this address and the token in the Authorization header."
+    "connectLead": "Add the MCP server to your agent with this address and the token in the Authorization header.",
+    "revokeTitle": "Delete the key “{name}”?",
+    "revokeText": "Every program or agent that uses it stops working at once."
   },
   "admin": {
     "title": "Admin",
@@ -195,7 +199,9 @@
     "suspendedBadge": "Suspended",
     "suspended": "The account is suspended and signed out everywhere.",
     "restored": "The account is restored.",
-    "actions": "Actions"
+    "actions": "Actions",
+    "suspendTitle": "Suspend {email}?",
+    "suspendText": "They are signed out everywhere and cannot sign in until you restore the account. Nothing of theirs is deleted."
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -236,7 +242,9 @@
     "storage": "Storage",
     "used": "{used} of {quota}",
     "full": "Your storage is full. Delete some files first.",
-    "unreadable": "This image could not be read. Try another file."
+    "unreadable": "This image could not be read. Try another file.",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "The file is deleted for good from your storage."
   },
   "legal": {
     "updated": "Last updated: {date}",
@@ -277,7 +285,8 @@
     "signedOutOthers": "Every other device is signed out."
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "offline": {
     "title": "You are offline; the pages you opened still work.",

@@ -3,7 +3,7 @@ import logger from '@adonisjs/core/services/logger'
 
 /**
  * WhatsApp through gowa, a service on this app's internal network (never published; see
- * AGENTS.md). Configured by GOWA_URL, GOWA_BASIC_AUTH (user:pass) and GOWA_DEVICE_ID (the
+ * .agent/whatsapp.md). Configured by GOWA_URL, GOWA_BASIC_AUTH (user:pass) and GOWA_DEVICE_ID (the
  * device's id from `GET /devices`, not a phone number).
  */
 export function whatsappConfigured() {
@@ -30,6 +30,7 @@ export async function sendWhatsApp(phone: string, message: string) {
     body: JSON.stringify({ phone, message }),
     signal: AbortSignal.timeout(15_000),
   })
+  // conventions-ok: not JSON (a proxy's error page); the status is logged and thrown just below.
   const body = (await response.json().catch(() => null)) as {
     code?: string
     message?: string

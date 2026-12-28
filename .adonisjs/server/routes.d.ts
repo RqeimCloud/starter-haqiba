@@ -4,6 +4,7 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'drive.media.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'setup': { paramsTuple?: []; params?: {} }
     'setup.store': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
@@ -64,6 +65,7 @@ export type ScannedRoutes = {
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'drive.media.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'setup': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'privacy': { paramsTuple?: []; params?: {} }
@@ -95,6 +97,7 @@ export type ScannedRoutes = {
     'mcp.not_allowed': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'drive.media.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'setup': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'privacy': { paramsTuple?: []; params?: {} }

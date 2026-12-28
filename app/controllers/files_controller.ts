@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import env from '#start/env'
 import Upload from '#models/upload'
+import logger from '@adonisjs/core/services/logger'
 import drive from '@adonisjs/drive/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import { recordActivity } from '#services/activity'
@@ -45,7 +46,10 @@ export default class FilesController {
     const { file } = await request.validateUsing(uploadValidator)
     const user = auth.getUserOrFail()
     // A photo is kept small; a file that only claims to be one is refused like any invalid upload.
-    const image = await optimizeImage(file.tmpPath!, file.extname).catch(() => undefined)
+    const image = await optimizeImage(file.tmpPath!, file.extname).catch((error) => {
+      logger.info({ err: error }, 'an upload could not be read as an image')
+      return undefined
+    })
     if (image === undefined) {
       session.flash('inputErrorsBag', { file: i18n.t('app.files.unreadable') })
       return response.redirect().back()
@@ -101,7 +105,7 @@ export default class FilesController {
     await drive
       .use()
       .delete(file.storedName)
-      .catch(() => {})
+      .catch((error) => logger.warn({ err: error, file: file.id }, 'a deleted file stayed on disk'))
     await recordActivity({
       userId: user.id,
       door: 'web',

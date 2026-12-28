@@ -2,6 +2,11 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
+  drive: {
+    media: {
+      serve: typeof routes['drive.media.serve']
+    }
+  }
   setup: typeof routes['setup'] & {
     store: typeof routes['setup.store']
   }

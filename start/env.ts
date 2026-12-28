@@ -66,7 +66,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   AWS_BUCKET: Env.schema.string.optional(),
   AWS_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 
-  // WhatsApp through gowa on the internal network (optional; see AGENTS.md)
+  // WhatsApp through gowa on the internal network (optional; see .agent/whatsapp.md)
   GOWA_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   GOWA_BASIC_AUTH: Env.schema.secret.optional(),
   GOWA_DEVICE_ID: Env.schema.string.optional(),

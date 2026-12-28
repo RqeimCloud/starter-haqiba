@@ -14,7 +14,8 @@ worker, so nothing is cached), a strict Content-Security-Policy, and bearer-toke
 `/api/v1` and `/mcp`.
 
 Rqeim builds it from the `Dockerfile` and runs it from `compose.yaml`; `GET /health` is the
-readiness check. The rules for changing it are in `AGENTS.md`; local agents also get the Context7 docs server
+readiness check. The rules for changing it are in `AGENTS.md`, with the details of each part
+in `.agent/`, and `npm run check` runs every check before publishing; local agents also get the Context7 docs server
 from `.mcp.json` (and `opencode.json`).
 
 ```bash

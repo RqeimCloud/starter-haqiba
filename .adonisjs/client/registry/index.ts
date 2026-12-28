@@ -8,6 +8,12 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'drive.media.serve': {
+    methods: ["GET","HEAD"],
+    pattern: '/media/*',
+    tokens: [[0,"media"],[2,"*"]],
+    types: placeholder as Registry['drive.media.serve']['types'],
+  },
   'setup': {
     methods: ["GET","HEAD"],
     pattern: '/setup',

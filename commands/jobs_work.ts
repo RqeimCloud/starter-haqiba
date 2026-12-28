@@ -1,7 +1,7 @@
 import { BaseCommand } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
 
-/** The job loop as its own process, for a second compose service (see AGENTS.md). */
+/** The job loop as its own process, for a second compose service (see .agent/database.md). */
 export default class JobsWork extends BaseCommand {
   static commandName = 'jobs:work'
   static description = 'Run queued jobs until the process is stopped'
