@@ -76,7 +76,9 @@ built; the docs win for what an API is called. Read the code already here first:
 | Database    | SQLite (`DB_FILE` on the `data` volume); PostgreSQL 18 by `DB_CONNECTION=pg` | `database/migrations/`                             |
 
 Client libraries are `devDependencies`: Vite bundles them, so the production image stays small.
-Server libraries are `dependencies`.
+Server libraries are `dependencies`. Production runs `build/server/`, where `scripts/bundle.mjs`
+gathers the framework into a few files so the app starts in seconds; a library you add stays in
+`node_modules`. An error of a missing module that only the published app shows is fixed there.
 
 ## The rules that hold everywhere
 
