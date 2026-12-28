@@ -7,7 +7,7 @@
 | starts on every deploy, and on every wake when the app stops while idle). The queue runs
 | queued jobs inside the server, so one service is enough. When jobs grow heavy enough to slow
 | requests, set JOBS_IN_PROCESS=false and run `node ace jobs:work` as a second service (see
-| AGENTS.md). Nothing here runs on a schedule: periodic work is a scheduled service.
+| .agent/jobs-email-files.md). Nothing here runs on a schedule: periodic work is a scheduled service.
 |
 */
 

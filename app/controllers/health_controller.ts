@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
 
 /**
@@ -10,7 +11,8 @@ export default class HealthController {
     try {
       await db.rawQuery('select 1')
       return response.ok({ status: 'ok' })
-    } catch {
+    } catch (error) {
+      logger.error({ err: error }, 'the database does not answer')
       return response.serviceUnavailable({ status: 'database_unreachable' })
     }
   }

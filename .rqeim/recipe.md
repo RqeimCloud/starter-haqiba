@@ -1,7 +1,8 @@
 # Recipe: one complete feature in Teacher's Kit
 
 Rqeim gives this file to the agent working in an app made from this template, read at the
-template commit the app was made from. `AGENTS.md` holds the full rules; this is the path a
+template commit the app was made from. `AGENTS.md` holds the rules and `.agent/` the
+details of each part; this is the path a
 change takes. Classes and students are the worked example: copy their shape.
 
 If the project has its own `.rqeim/recipe.md` and it differs from this text, follow that one: the
@@ -26,7 +27,8 @@ project started from a ready application with its own shape.
    middleware, with a name.
 6. **Page:** `inertia/pages/<area>/<page>.vue` with `defineProps<{...}>()`, the area's layout, and
    `Form`/`Link` from `@adonisjs/inertia/vue` by route name. Components from
-   `inertia/components/ui/`. No `fetch` for the page's own data.
+   `inertia/components/ui/`, never a bare `<button>` or `<select>`; deleting asks first with
+   `ConfirmDialog` (`inertia/pages/dashboard/files.vue`). No `fetch` for the page's own data.
 7. **Text:** every string in both `resources/lang/ar/app.json` and `resources/lang/en/app.json`.
    Arabic is RTL: logical properties (`ms-`, `pe-`, `start`), never `left`/`right`.
 8. **Personal data:** add the table to `SettingsController.export`
@@ -34,8 +36,8 @@ project started from a ready application with its own shape.
 9. **Sample data:** extend `database/seeders/main_seeder.ts` so a fresh copy shows it.
 10. **Tests:** in `tests/functional/classroom.spec.ts` style: create and list through `/api/v1` with
     `.bearerToken()`, 422 for bad input, and another user's id answers 404.
-11. **Generate and check:** `node ace codegen` (commit `.adonisjs/`), then `npm run typecheck`,
-    `npm run lint`, `npm run format`, `node ace test`, all in the copy.
+11. **Generate and check:** `node ace codegen` (commit `.adonisjs/`), `npm run format`, then
+    `npm run check` in the copy: the repository's own rules, types, lint and tests in one command.
 
 ## Mistakes to avoid
 

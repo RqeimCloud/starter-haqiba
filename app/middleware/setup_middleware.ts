@@ -27,6 +27,6 @@ export default class SetupMiddleware {
     const url = request.url()
     if (OPEN.some((path) => url.startsWith(path))) return next()
     if (await User.query().first()) return next()
-    return response.redirect('/setup')
+    return response.redirect().toRoute('setup')
   }
 }

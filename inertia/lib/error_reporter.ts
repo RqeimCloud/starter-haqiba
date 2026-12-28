@@ -1,5 +1,6 @@
 import type { App } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { urlFor } from '~/client'
 
 type Kind = 'error' | 'rejection' | 'vue' | 'http' | 'network'
 
@@ -14,7 +15,7 @@ function report(kind: Kind, error: unknown) {
   if (failure.message.includes('ResizeObserver loop')) return
   left--
   const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1]
-  void fetch('/client-errors', {
+  void fetch(urlFor('reports.client'), {
     method: 'POST',
     keepalive: true,
     credentials: 'same-origin',
@@ -29,7 +30,9 @@ function report(kind: Kind, error: unknown) {
       stack: failure.stack?.slice(0, 8000),
       url: location.pathname,
     }),
-  }).catch(() => {})
+  }).catch(() => {
+    // Offline, or the page is closing: a report that fails must not become the next error.
+  })
 }
 
 /**

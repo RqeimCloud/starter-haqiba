@@ -18,7 +18,8 @@ Anyone may start a project from it; it is MIT licensed.
 
 The rest is the template's: sign-in and accounts, roles and admin, files, access tokens, the job
 queue, error and activity logs, and the installable web app. The rules for changing it are in
-`AGENTS.md`.
+`AGENTS.md`, with the details of each part in `.agent/`; `npm run check` runs every check before
+publishing.
 
 ```bash
 npm install

@@ -108,6 +108,11 @@ export async function runOne() {
   return true
 }
 
+const pause = (ms: number, signal: AbortSignal) =>
+  wait(ms, undefined, { signal }).catch(() => {
+    // Aborted: the loop sees it and ends.
+  })
+
 /**
  * Runs due jobs until `signal` aborts: inside the web server by default (start/jobs.ts), or as
  * its own service with `node ace jobs:work`. Several loops on several machines are safe. It runs
@@ -121,8 +126,8 @@ export async function work(signal: AbortSignal) {
     } catch (error) {
       // The database is away, or the tables are not migrated yet: wait and try again.
       logger.warn({ err: error }, 'job loop could not run')
-      await wait(5000, undefined, { signal }).catch(() => {})
+      await pause(5000, signal)
     }
-    if (!busy) await wait(2000, undefined, { signal }).catch(() => {})
+    if (!busy) await pause(2000, signal)
   }
 }

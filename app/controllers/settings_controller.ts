@@ -1,6 +1,7 @@
 import User from '#models/user'
 import Upload from '#models/upload'
 import db from '@adonisjs/lucid/services/db'
+import logger from '@adonisjs/core/services/logger'
 import drive from '@adonisjs/drive/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import { mailConfigured } from '#services/mail'
@@ -148,7 +149,7 @@ export default class SettingsController {
         drive
           .use()
           .delete(file.storedName)
-          .catch(() => {})
+          .catch((error) => logger.warn({ err: error }, 'a deleted account left a file on disk'))
       )
     )
     ctx.session.flash('success', ctx.i18n.t('app.settings.deleted'))

@@ -32,7 +32,9 @@ function reloadOnce() {
     const last = Number(sessionStorage.getItem('sw-reload') ?? 0)
     if (Date.now() - last < RELOAD_GUARD_MS) return
     sessionStorage.setItem('sw-reload', String(Date.now()))
-  } catch {}
+  } catch {
+    // Storage is blocked: reload anyway.
+  }
   window.location.reload()
 }
 
@@ -65,7 +67,10 @@ export function installPwa(): void {
     // An installed app is resumed far more often than reopened, so it looks for a new build
     // when it comes back to the screen and every half hour.
     const check = () => {
-      if (document.visibilityState === 'visible') void registration.update().catch(() => {})
+      if (document.visibilityState !== 'visible') return
+      void registration.update().catch(() => {
+        // Offline: the next check looks again.
+      })
     }
     document.addEventListener('visibilitychange', check)
     window.setInterval(check, UPDATE_CHECK_MS)

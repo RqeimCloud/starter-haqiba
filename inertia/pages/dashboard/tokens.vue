@@ -5,6 +5,7 @@ import { useClipboard } from '@vueuse/core'
 import { Copy, Trash2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import AppLayout from '~/layouts/app.vue'
+import ConfirmDialog from '~/components/confirm_dialog.vue'
 import FormField from '~/components/form_field.vue'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { Button } from '~/components/ui/button'
@@ -81,10 +82,16 @@ const copyText = async (value: string) => {
                 {{ token.lastUsedAt ? date(token.lastUsedAt) : t('tokens.never') }}
               </p>
             </div>
-            <Form route="tokens.destroy" :params="{ id: token.id }" v-slot="{ processing }">
-              <Button type="submit" variant="ghost" size="sm" :disabled="processing">
-                <Trash2 />{{ t('tokens.revoke') }}
-              </Button>
+            <Form route="tokens.destroy" :params="{ id: token.id }" v-slot="{ processing, submit }">
+              <ConfirmDialog
+                :title="t('tokens.revokeTitle', { name: token.name ?? '' })"
+                :description="t('tokens.revokeText')"
+                :action="t('tokens.revoke')"
+                @confirm="submit()"
+                ><Button type="button" variant="ghost" size="sm" :disabled="processing">
+                  <Trash2 />{{ t('tokens.revoke') }}
+                </Button></ConfirmDialog
+              >
             </Form>
           </li>
         </ul>

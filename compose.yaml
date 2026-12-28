@@ -4,7 +4,7 @@
 # image (start/env.ts, Dockerfile); a secret is never written here: a generated one is a
 # ${SERVICE_…} reference Rqeim fills once per environment and keeps encrypted, and every other
 # value that differs per owner (SMTP_*, ADMIN_EMAILS, GOWA_*…) is a project variable in Rqeim.
-# Queued jobs run inside `app` (start/jobs.ts). To move to PostgreSQL, see AGENTS.md.
+# Queued jobs run inside `app` (start/jobs.ts). To move to PostgreSQL, see .agent/database.md.
 services:
   app:
     build: .

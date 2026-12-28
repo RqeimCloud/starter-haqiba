@@ -1,6 +1,7 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import User from '#models/user'
+import { sessionVersionKey } from '#services/sessions'
 
 const owner = {
   fullName: 'Owner',
@@ -34,6 +35,9 @@ test.group('setup', (group) => {
     const user = await User.findByOrFail('email', owner.email)
     assert.equal(user.role, 'admin')
     assert.isNotNull(user.emailVerifiedAt)
+
+    // Stamped like every sign-in, so «sign out other devices» ends this session too.
+    response.assertSession(sessionVersionKey, 1)
 
     const home = await client.get('/').loginAs(user).redirects(0)
     home.assertStatus(200)

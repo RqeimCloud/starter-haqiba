@@ -20,7 +20,7 @@ mkdirSync(dirname(sqliteFile), { recursive: true })
 
 /**
  * SQLite by default: one file on the `data` volume, nothing else to run. PostgreSQL when
- * `DB_CONNECTION=pg` (AGENTS.md, «Moving to PostgreSQL»).
+ * `DB_CONNECTION=pg` (.agent/database.md, «Moving to PostgreSQL»).
  */
 const dbConfig = defineConfig({
   connection: env.get('DB_CONNECTION', 'sqlite'),

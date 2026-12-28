@@ -4,6 +4,7 @@ import { Form, Link } from '@adonisjs/inertia/vue'
 import AuthLayout from '~/layouts/auth.vue'
 import FormField from '~/components/form_field.vue'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import { useI18n } from '~/lib/i18n'
 
 const { t } = useI18n()
@@ -36,7 +37,7 @@ const { t } = useI18n()
         >{{ t('auth.forgotLink') }}</Link
       >
       <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="remember" class="accent-primary size-4" />
+        <Checkbox name="remember" />
         {{ t('auth.remember') }}
       </label>
       <Button
