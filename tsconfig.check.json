@@ -1,0 +1,26 @@
+{
+  // The pages and the server in one program, `.vue` files read by Vue's mapper: an error in a page's
+  // script or template fails here, and so does a controller that sends a page the wrong props.
+  "extends": "./inertia/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "~/*": ["./inertia/*"],
+      "@generated/*": ["./.adonisjs/client/*"],
+      "@lang/*": ["./resources/lang/*"]
+    }
+  },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "include": ["inertia/**/*"],
+      // Adonis's `Link` passes these on to its `<a>` without declaring them.
+      "options": { "dataAttributes": ["data-*", "aria-*", "title"] }
+    }
+  ],
+  "include": ["**/*.ts", "inertia/**/*.vue", ".adonisjs/**/*.ts", "resources/lang/**/*.json"],
+  "exclude": ["node_modules/**", "build/**", "tmp/**"]
+}

@@ -8,10 +8,10 @@ import { useI18n } from '~/lib/i18n'
 /** auto -> light -> dark. Saved in localStorage; the layout applies it before first paint. */
 const { store } = useColorMode()
 const { t } = useI18n()
-const order = ['auto', 'light', 'dark'] as const
+const after = { auto: 'light', light: 'dark', dark: 'auto' } as const
 const icon = computed(() => ({ auto: Monitor, light: Sun, dark: Moon })[store.value])
 const next = () => {
-  store.value = order[(order.indexOf(store.value) + 1) % order.length]
+  store.value = after[store.value]
 }
 </script>
 

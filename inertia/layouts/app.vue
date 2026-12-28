@@ -60,7 +60,7 @@ const sidebar = computed(() => items.value.length > TOP_BAR_MAX)
 
 /** The admin area has several pages; its destination stays lit on all of them. */
 const activeKey = computed(() => {
-  const path = page.url.split('?')[0]
+  const path = page.url.split('?')[0]!
   const match = items.value.find((item) =>
     item.key === 'admin' ? path.startsWith(item.href) : path === item.href
   )

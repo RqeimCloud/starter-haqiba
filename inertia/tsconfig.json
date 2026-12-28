@@ -5,6 +5,9 @@
     "module": "ESNext",
     "jsxImportSource": "vue",
     "resolveJsonModule": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
     "paths": {
       "~/*": ["./*"],
       "@generated/*": ["../.adonisjs/client/*"],

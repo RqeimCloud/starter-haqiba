@@ -38,14 +38,49 @@ export default defineConfig(({ command }) => ({
     adonisjs({ entryPoints: ['inertia/app.ts'], reload: ['resources/views/**/*.edge'] }),
   ],
 
+  build: {
+    rolldownOptions: {
+      output: {
+        // The libraries keep their own file, so a deploy that changes the app's code does not
+        // download them again.
+        codeSplitting: { groups: [{ name: 'packages', test: /node_modules/ }] },
+      },
+    },
+  },
+
   lint: {
     plugins: ['typescript', 'unicorn', 'import', 'vue', 'promise'],
     categories: {
       correctness: 'error',
       suspicious: 'warn',
     },
+    // Rules that read the types: a forgotten `await` is the mistake nothing else shows.
+    options: { typeAware: true },
     rules: {
       'no-unused-vars': 'error',
+      // Lucid's builders answer to `await` but change in place: a line that only narrows a query is
+      // not a forgotten promise.
+      'typescript/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafePromises: [
+            {
+              from: 'package',
+              package: '@adonisjs/lucid',
+              name: ['DatabaseQueryBuilderContract', 'ModelQueryBuilderContract'],
+            },
+          ],
+        },
+      ],
+      'typescript/no-misused-promises': 'error',
+      // A new case of a union fails here instead of doing nothing.
+      'typescript/switch-exhaustiveness-check': 'error',
+      'typescript/return-await': ['error', 'in-try-catch'],
+      // `tsrs` proves this from the types (`noImplicitReturns`).
+      'typescript/consistent-return': 'off',
+      'typescript/no-unsafe-type-assertion': 'off',
+      'typescript/no-unsafe-enum-comparison': 'off',
+      'typescript/no-unsafe-enum-assignment': 'off',
       'typescript/no-explicit-any': 'off',
       'import/no-unassigned-import': 'off',
       'unicorn/filename-case': ['error', { case: 'snakeCase', ignore: ['^[A-Z][A-Za-z]+\\.vue$'] }],

@@ -27,6 +27,16 @@ const staticServerConfig = defineConfig({
    * Policy for files starting with a dot.
    */
   dotFiles: 'ignore',
+
+  /**
+   * Vite names a file in `public/assets` after its content, so a browser that has one never asks
+   * for it again. Everything else is asked for each time, so a deploy shows at once.
+   */
+  headers: (path) => ({
+    'Cache-Control': path.includes('/public/assets/')
+      ? 'public, max-age=31536000, immutable'
+      : 'no-cache',
+  }),
 })
 
 export default staticServerConfig

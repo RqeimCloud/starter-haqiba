@@ -60,6 +60,6 @@ export const configureSuite: Config['configureSuite'] = (suite) => {
   if (suite.name === 'functional') {
     // Every test starts with no sign-in attempts counted, whatever ran before it.
     suite.onGroup((group) => group.each.setup(() => limiter.clear()))
-    return suite.setup(() => testUtils.httpServer().start())
+    suite.setup(() => testUtils.httpServer().start())
   }
 }

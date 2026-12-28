@@ -161,7 +161,7 @@ function language(paths) {
   const names = (text) =>
     [...text.matchAll(/\{(\w+)/g)]
       .map((match) => match[1])
-      .sort()
+      .toSorted((a, b) => a.localeCompare(b))
       .join()
   const file = (locale) => `resources/lang/${locale}/app.json`
   const ar = flatten(JSON.parse(read(file('ar'))))

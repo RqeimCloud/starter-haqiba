@@ -33,8 +33,8 @@ const parts = {
     if (!result.ok || generated() === before) return result
     return { ok: false, output: 'They were old and are written again: commit .adonisjs/.' }
   },
-  'types (server)': () => run(local('tsc'), '--noEmit'),
-  'types (pages)': () => run(local('vue-tsc'), '--noEmit', '--project', 'inertia/tsconfig.json'),
+  'types (server)': () => run(local('tsrs'), '--noEmit'),
+  'types (pages)': () => run(local('tsrs'), '--runExternalCode', '-p', 'tsconfig.check.json'),
   'lint': () => run(local('vp'), 'lint'),
   'format': () => run(local('vp'), 'fmt', '--check'),
   'tests': () => {
