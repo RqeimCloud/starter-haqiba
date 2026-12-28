@@ -20,7 +20,7 @@ services:
       - uploads:/app/storage/uploads
     # The app keeps files on volumes, so a deploy stops the old version before the new one starts:
     # a few seconds without answers. The new version takes visitors once it answers here; the
-    # start period covers the migrations that run before the server starts.
+    # start period covers the migrations the server runs before it opens.
     healthcheck:
       test:
         [
