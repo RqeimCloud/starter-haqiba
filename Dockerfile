@@ -27,7 +27,8 @@ CMD ["sh", "-c", "export NODE_ENV=development && node ace migration:run --force 
 
 FROM deps AS build
 COPY . .
-RUN node ace build
+# The second step gathers the web server's packages into a few files, so it starts in seconds.
+RUN node ace build && node scripts/bundle.mjs
 
 FROM node:24.22.1-alpine
 ENV NODE_ENV=production
@@ -39,4 +40,4 @@ RUN mkdir -p storage/data storage/uploads && chown node:node storage/data storag
 USER node
 EXPOSE 3333
 # The server runs the migrations before it takes visitors (start/migrate.ts); a failed one fails the deploy.
-CMD ["node", "bin/server.js"]
+CMD ["node", "server/bin/server.js"]

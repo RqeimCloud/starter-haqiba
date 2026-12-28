@@ -34,7 +34,7 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     app.booting(async () => {
       await import('#start/env')
     })
-    app.booted(async () => {
+    app.starting(async () => {
       if (app.inProduction) await (await import('#start/migrate')).migrate()
     })
     // The job queue runs beside the web server only, never in ace commands or tests.
