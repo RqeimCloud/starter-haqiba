@@ -48,10 +48,11 @@ Do it in a copy first, with production's data as it is, and publish only when th
 
 The deploy stops the old version first (the volume), so nothing writes while the copy runs; the
 pause lasts as long as the copy. Check the app in the copy: sign in, read a few rows, compare the
-row counts of the main tables with a read-only query on production. The SQLite file is never changed:
-if anything is wrong in production, publishing the previous version again brings the app back on
-it. Once production well on PostgreSQL, a second commit removes that `command`, `commands/move_to_postgres.ts` and the
-`data` volume from `compose.yaml`; the volume itself is deleted only with the owner's permission.
+row counts of the main tables with a read-only query on production. The SQLite file is never
+changed: if anything is wrong in production, publishing the previous version again brings the app
+back on it. Once production runs well on PostgreSQL, a second commit removes that `command`,
+`commands/move_to_postgres.ts` and the `data` volume from `compose.yaml`; the volume itself is
+deleted only with the owner's permission.
 
 ## Written for two machines
 

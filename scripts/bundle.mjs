@@ -67,7 +67,7 @@ const bundle = await rolldown({
     {
       name: 'external-packages',
       async resolveId(source, importer) {
-        const name = external.find((name) => source === name || source.startsWith(`${name}/`))
+        const name = external.find((item) => source === item || source.startsWith(`${item}/`))
         if (!name) return null
         // Another package's own older copy is not the app's: it is bundled with that package.
         const found = await this.resolve(source, importer, { skipSelf: true })

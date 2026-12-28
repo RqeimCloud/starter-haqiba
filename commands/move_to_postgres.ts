@@ -44,7 +44,8 @@ export default class MoveToPostgres extends BaseCommand {
           if (page.length === 0) break
           last = page.at(-1).moved_rowid
           count += page.length
-          const rows = page.map(({ moved_rowid: _, ...row }) => {
+          const rows = page.map((row) => {
+            delete row.moved_rowid
             for (const time of times) {
               if (typeof row[time] === 'number') row[time] = new Date(row[time])
             }
