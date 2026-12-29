@@ -78,6 +78,6 @@ test.group('classroom', (group) => {
     const user = await User.findByOrFail('email', 'new-teacher@example.com')
     const reasons = await Reason.query().where('userId', user.id).orderBy('sortOrder')
     assert.lengthOf(reasons, 9)
-    assert.equal(reasons[0].label, 'مشاركة فعّالة')
+    assert.equal(reasons[0]!.label, 'مشاركة فعّالة')
   })
 })

@@ -160,7 +160,7 @@ const cardsLink = computed(() =>
         </summary>
         <Form
           route="students.import"
-          :params="{ classId: classId ?? classes[0].id }"
+          :params="{ classId: classId ?? classes[0]!.id }"
           reset-on-success
           class="mt-3 grid gap-2"
           v-slot="{ processing }"
@@ -169,7 +169,7 @@ const cardsLink = computed(() =>
           <Textarea name="text" required rows="5" :aria-label="t('students.import')" />
           <p class="text-muted-foreground text-xs">
             {{ t('students.class') }}:
-            {{ (classes.find((item) => item.id === classId) ?? classes[0]).name }}
+            {{ (classes.find((item) => item.id === classId) ?? classes[0]!).name }}
           </p>
           <Button type="submit" :disabled="processing">{{ t('students.importSubmit') }}</Button>
         </Form>
@@ -219,8 +219,9 @@ const cardsLink = computed(() =>
             <li v-for="student in students.items" :key="student.id" class="px-4 py-3">
               <div v-if="editing !== student.id" class="flex items-center gap-3">
                 <Checkbox
-                  v-model="selected"
+                  :model-value="selected"
                   :value="student.id"
+                  @update:model-value="selected = $event as number[]"
                   :aria-label="t('students.select', { name: student.fullName })"
                 />
                 <StudentAvatar :name="student.fullName" :color="student.avatarColor" />

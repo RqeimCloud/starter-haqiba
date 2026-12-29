@@ -1,6 +1,6 @@
 import './css/app.css'
 import { client } from '~/client'
-import { directionOf, type Locale } from '~/lib/i18n'
+import { directionOf } from '~/lib/i18n'
 import { installErrorReporter } from '~/lib/error_reporter'
 import { installInstantNavigation, instantVisitOptions } from '~/lib/instant_navigation'
 import { installPwa, shouldReplaceHistory } from '~/lib/pwa'
@@ -24,7 +24,7 @@ installPwa()
 // Phone visits paint a remembered page first and let the request refresh it.
 installInstantNavigation()
 
-createInertiaApp({
+void createInertiaApp({
   title: (title) => (title ? `${title} · App` : 'App'),
   resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, pages),
   setup({ el, App, props, plugin }) {
@@ -56,7 +56,7 @@ createInertiaApp({
  * direction: set them from the page props on every finished visit (Inertia v3 has no `navigate`).
  */
 router.on('success', (event) => {
-  const locale = event.detail.page.props.locale as Locale
+  const locale = event.detail.page.props.locale
   document.documentElement.lang = locale
   document.documentElement.dir = directionOf(locale)
 })

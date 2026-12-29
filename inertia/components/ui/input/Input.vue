@@ -10,7 +10,8 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits<{
-  (e: 'update:modelValue', payload: string | number): void
+  // `any`: the caller's own type, so `v-model` takes a field that is only text or only a number.
+  (e: 'update:modelValue', payload: any): void
 }>()
 
 const modelValue = useVModel(props, 'modelValue', emits, {

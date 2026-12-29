@@ -51,8 +51,7 @@ function subjectOf(...values: unknown[]) {
 }
 
 /** Whether `user` may see and call `op` at all. */
-export const allowed = (op: Operation<any, unknown>, user: User) =>
-  !op.permission || user.can(op.permission)
+export const allowed = (op: Operation<any>, user: User) => !op.permission || user.can(op.permission)
 
 /**
  * Runs an operation for one of the three doors. Every door goes through here, so the permission

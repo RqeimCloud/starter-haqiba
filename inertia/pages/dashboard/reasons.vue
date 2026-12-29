@@ -21,7 +21,7 @@ const COLORS = ['#0F766E', '#2563EB', '#7C3AED', '#CA8A04', '#DC2626', '#0891B2'
 function move(index: number, by: -1 | 1) {
   const ids = props.reasons.map((reason) => reason.id)
   const [moved] = ids.splice(index, 1)
-  ids.splice(index + by, 0, moved)
+  ids.splice(index + by, 0, moved!)
   router.post(urlFor('reasons.order'), { ids }, { preserveScroll: true })
 }
 

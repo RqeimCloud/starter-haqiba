@@ -220,7 +220,7 @@ export const importStudents = operation({
       .filter(([name]) => name && name.length >= 2)
       .slice(0, 500)
       .map(([name, number]) => ({
-        fullName: name.slice(0, 160),
+        fullName: name!.slice(0, 160),
         studentNo: number?.slice(0, 40) || null,
       }))
     if (rows.length === 0) throw new OperationError('conflict', 'No names were found in the text.')

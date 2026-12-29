@@ -29,7 +29,7 @@ test.group('operations', () => {
   test('path parameters are fields of the input', ({ assert }) => {
     for (const op of operations) {
       const fields = Object.keys((op.input.toJSONSchema() as ObjectSchema).properties ?? {})
-      for (const [, name] of op.path.matchAll(/:(\w+)/g)) assert.include(fields, name, op.name)
+      for (const [, name] of op.path.matchAll(/:(\w+)/g)) assert.include(fields, name!, op.name)
     }
   })
 

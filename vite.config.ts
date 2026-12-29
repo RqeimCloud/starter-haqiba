@@ -1,11 +1,36 @@
-import { defineConfig } from 'vite-plus'
+import { defineConfig, type Plugin } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import adonisjs from '@adonisjs/vite/client'
+import app from '@adonisjs/core/services/app'
+import { Server } from 'node:http'
 import { relative } from 'node:path'
+
+/**
+ * Live edits travel on the app's own port. `ace serve` gives Vite a separate one, which is not
+ * reachable at a copy's address, so a saved file showed only after a reload.
+ */
+const liveEditsOnAppPort: Plugin = {
+  name: 'live-edits-on-app-port',
+  apply: 'serve',
+  config(config) {
+    // Vite starts before the app's server exists, so its listeners are handed over at the end.
+    const later = Object.assign(new Server(), {
+      on(event: string, listener: () => void) {
+        void app.ready(async () => {
+          const server = await app.container.make('server')
+          server.getNodeServer()?.on(event, listener)
+        })
+        return later
+      },
+    })
+    config.server!.ws = { server: later }
+  },
+}
 
 export default defineConfig(({ command }) => ({
   plugins: [
+    liveEditsOnAppPort,
     vue({
       template: {
         compilerOptions: {
@@ -38,14 +63,49 @@ export default defineConfig(({ command }) => ({
     adonisjs({ entryPoints: ['inertia/app.ts'], reload: ['resources/views/**/*.edge'] }),
   ],
 
+  build: {
+    rolldownOptions: {
+      output: {
+        // The libraries keep their own file, so a deploy that changes the app's code does not
+        // download them again.
+        codeSplitting: { groups: [{ name: 'packages', test: /node_modules/ }] },
+      },
+    },
+  },
+
   lint: {
     plugins: ['typescript', 'unicorn', 'import', 'vue', 'promise'],
     categories: {
       correctness: 'error',
       suspicious: 'warn',
     },
+    // Rules that read the types: a forgotten `await` is the mistake nothing else shows.
+    options: { typeAware: true },
     rules: {
       'no-unused-vars': 'error',
+      // Lucid's builders answer to `await` but change in place: a line that only narrows a query is
+      // not a forgotten promise.
+      'typescript/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafePromises: [
+            {
+              from: 'package',
+              package: '@adonisjs/lucid',
+              name: ['DatabaseQueryBuilderContract', 'ModelQueryBuilderContract'],
+            },
+          ],
+        },
+      ],
+      'typescript/no-misused-promises': 'error',
+      // A new case of a union fails here instead of doing nothing.
+      'typescript/switch-exhaustiveness-check': 'error',
+      'typescript/return-await': ['error', 'in-try-catch'],
+      // `tsrs` proves this from the types (`noImplicitReturns`).
+      'typescript/consistent-return': 'off',
+      'typescript/no-unsafe-type-assertion': 'off',
+      'typescript/no-unsafe-enum-comparison': 'off',
+      'typescript/no-unsafe-enum-assignment': 'off',
       'typescript/no-explicit-any': 'off',
       'import/no-unassigned-import': 'off',
       'unicorn/filename-case': ['error', { case: 'snakeCase', ignore: ['^[A-Z][A-Za-z]+\\.vue$'] }],
