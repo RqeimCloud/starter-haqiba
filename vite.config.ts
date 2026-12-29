@@ -1,11 +1,36 @@
-import { defineConfig } from 'vite-plus'
+import { defineConfig, type Plugin } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import adonisjs from '@adonisjs/vite/client'
+import app from '@adonisjs/core/services/app'
+import { Server } from 'node:http'
 import { relative } from 'node:path'
+
+/**
+ * Live edits travel on the app's own port. `ace serve` gives Vite a separate one, which is not
+ * reachable at a copy's address, so a saved file showed only after a reload.
+ */
+const liveEditsOnAppPort: Plugin = {
+  name: 'live-edits-on-app-port',
+  apply: 'serve',
+  config(config) {
+    // Vite starts before the app's server exists, so its listeners are handed over at the end.
+    const later = Object.assign(new Server(), {
+      on(event: string, listener: () => void) {
+        void app.ready(async () => {
+          const server = await app.container.make('server')
+          server.getNodeServer()?.on(event, listener)
+        })
+        return later
+      },
+    })
+    config.server!.ws = { server: later }
+  },
+}
 
 export default defineConfig(({ command }) => ({
   plugins: [
+    liveEditsOnAppPort,
     vue({
       template: {
         compilerOptions: {
